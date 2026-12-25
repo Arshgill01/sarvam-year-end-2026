@@ -1,44 +1,41 @@
-# Earcheck
+# Packet Finisher
 
-Can a passenger choose the right ticket after hearing a bus announcement?
+**Track:** Stop Procrastinating (*Sarvam Year-End Hackathon 2026*)
 
-Open [index.html](index.html) in a browser. No server or account required.
+Turn a chaotic folder of merged Indian cybercafe scans and sideways regional-language proofs (Hindi, Marathi, Tamil, Kannada, Bengali) into a **strictly named, portal-ready upload `.zip`** of deskewed **`<= 200 KB` PDFs**, formal English translation drafts, and a pre-filled **One-and-Same-Person affidavit** — while automatically holding out expired utility bills before they bounce your application.
 
-1. Prepare two short recordings with permission to use them. Keep the voice and wording identical except for one contrasting detail, such as “Bus forty-two, seat thirteen” versus “Bus forty-two, seat thirty.”
-2. Load each clip under its intended option (or open **Customize ticket labels or load pair.json** to test another route, label or `pair.json` manifest). Switch to listener view before handing over the device.
-3. The listener plays a random announcement without seeing the transcript or voice source, then picks a ticket or **Record as unsure — couldn’t tell**. Ticket order is randomized independently.
-4. On reveal, compare both clips side by side (**Hear seat 13** / **Hear seat 30**) to isolate why a pair was confused. **Next listener** starts a fresh blind trial while keeping the session tally (matched, confused, unsure) hidden until the next reveal. **Copy report** exports a sanitized text summary without file names or personal data. **Change clips (reset tally)** clears the session.
+## How Sarvam AI powers the workflow
 
-Audio stays in the browser (`Content-Security-Policy: default-src 'none'; media-src blob:`). Recording labels are supplied by the operator. No recordings are included and no speech-quality finding is claimed.
+1. **Document AI (`POST /doc-ai/v1/job/split` & `/parse`)** — Runs concurrently (`asyncio.gather`) to slice multi-document cybercafe PDFs into individual files, extract text/tables across Indian scripts, and detect `rotation_cw` (`90°`/`180°`/`270°`) for automatic upright deskewing.
+2. **Mayura v1 (`POST /translate`, `mode="formal"`, `numerals_format="international"`)** — Generates clearly labeled *Self-Attestation / Notary-Ready* English draft translation sheets behind regional proofs and normalizes native Indic numerals (`१०/१२/२०२६` → `10/12/2026`, `₹२,३४०/-` → `₹2,340/-`).
+3. **Sarvam Prism (`POST /v2/systemone`, `model="sarvam-prism"`, `0` output tokens)** — Calibrated ~150 ms decision gate evaluating cross-script name gaps (`R. K. KULKARNI` ↔ `राजेश कृष्ण कुलकर्णी` ↔ `राजेश कृ. कुलकर्णी`) and 90-day utility bill recency.
+4. **Sarvam 105B (`POST /v2/chat/completions`)** — Extracts structured document fields and drafts the tailored One-and-Same-Person declaration citing observed names and IDs.
+5. **Deterministic Python (`PyMuPDF` + `Pillow`)** — Splits pages, rotates scans upright, binary-search compresses every output PDF strictly under **`200 KB`**, attaches translation/affidavit/audit sheets, and builds the downloadable `.zip`.
 
-## Prepare and check minimal pairs (`pair.py`)
+## Quick start
 
-Verify that two announcement scripts differ in only one word or number and that two 16-bit PCM WAV recordings share equal loudness so volume cannot hint at the answer:
-
-```sh
-python3 -m unittest -v
-python3 pair.py
-python3 pair.py --check clip-13.wav clip-30.wav --text-a "बस 42, seat 13 पर आइए।" --text-b "बस 42, seat 30 पर आइए।"
+```bash
+python3 -m pip install -r requirements.txt
+export SARVAM_API_KEY="your_indus_key"   # optional for inspecting the built-in sample replay; required for live uploads
+uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-The default run uses a non-speech tone fixture offline and spends nothing. With `SARVAM_API_KEY` set and explicit approval to spend API credits, `python3 pair.py --live --out trial-pair` synthesizes both lines with Sarvam Bulbul (`bulbul:v4-flash` by default, or another authorized `--tts-model`), matches RMS loudness, transcribes each clip with Saaras (`saaras:v4` in `codemix` mode) as a separate machine witness, and writes `a.wav`, `b.wav` and `pair.json` for `index.html`. Machine witness results are kept separate from human picks; live speech results are not claimed here.
+Open `http://127.0.0.1:8000`:
+- The built-in Education Loan Co-Applicant KYC sample opens immediately (`samples/`: a 3-page merged scan, a 270°-sideways Marathi MSEDCL bill, and an expired Tamil TANGEDCO bill).
+- Click **Run live sample** (when `SARVAM_API_KEY` is exported) or **Add files** to run the full live Sarvam pipeline on your own PDFs/JPEGs/PNGs.
+- Review the highlighted names across all three documents, click **Yes, add affidavit draft to packet**, and download `education_loan_packet_ready.zip` (every PDF verified `<= 200 KB`).
 
-## Does the ticket survive translation? (`check.py`)
+## Verification
 
-A small experiment for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon). Translate a fictional bus announcement into Hindi, then check whether the two numbers survive in the same order. A seat change matters even if a sentence sounds fluent.
-
-```text
-Bus 42, seat 13.  →  बस 42, सीट 13.
+```bash
+python3 -m pytest -v
+python3 tests/check_ui.py
 ```
 
-This was the result of one live [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) request on Dec 25, 2026 using `sarvam-translate:v1`.
+### Live Sarvam API benchmark (Dec 25, 2026)
 
-```sh
-python3 check.py
-```
-
-The default uses an offline example with Devanagari digits. For one real request, supply `SARVAM_API_KEY` through your environment and run `python3 check.py --live` (consumes API credits; on macOS Python without a bundled CA store, prefix `SSL_CERT_FILE=/etc/ssl/cert.pem`). Passing confirms only that the digits and expected script survived in order, not whether labels were swapped.
-
-## Optional browser check
-
-With Python Playwright and Chrome already installed, run `python3 check_listener.py`. It creates temporary silent WAV files and checks playback controls, the blind choice, side-by-side clip comparison, multi-listener tally persistence, sanitized report copy, `pair.json` customization, invalid files, keyboard use, viewport overflow and absence of HTTP requests. The page itself needs neither Python nor Playwright.
+Measured on `samples/` against `https://api.sarvam.ai`:
+- **3× concurrent Document AI (`split` 3-page rasterized PDF + `parse` 270°-sideways Marathi bill + `parse` Tamil bill):** `5.81 s` total (`1.0` split/classification confidence; `rotation_cw: 270` detected automatically).
+- **2× concurrent Mayura v1 formal translation:** `1.70 s`.
+- **Batched Sarvam Prism cross-script & recency check:** `151 ms` (`0` output tokens; `0.924`/`0.732` initial-match vs `0.033` unrelated control; `0.880` recent vs `0.039` expired).
+- **Deterministic `< 200 KB` PyMuPDF compression:** `141 ms`.

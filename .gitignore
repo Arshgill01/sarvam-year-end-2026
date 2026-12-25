@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+.ui_captures/
+.pytest_cache/
 
 # Keep recordings local
 *.wav

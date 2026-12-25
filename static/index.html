@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Finisher — Education Loan Co-Applicant KYC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2300634e' d='M2 7h12l4 4h15v20H2Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m10 20 5 5 11-11'/%3E%3C/svg%3E">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #fdfcf8;
+    --desk: #e5eae4;
+    --desk-dot: rgba(163, 177, 167, 0.44);
+    --line: #d8dcd6;
+    --line-strong: #c5ccc4;
+    --ink: #202e2b;
+    --ink-2: #56625d;
+    --ink-3: #69736e;
+    --emerald: #00634e;
+    --emerald-hover: #00513f;
+    --emerald-soft: #e8f3ef;
+    --rust: #945828;
+    --rust-soft: #fdf4eb;
+    --rust-line: #e9caa8;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+    --dev: 'Kohinoor Devanagari', 'Devanagari Sangam MN', var(--sans);
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  button {
+    font: 600 15px var(--sans);
+    color: inherit;
+    background: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+  }
+  button:hover { background: #f3f5f1; border-color: #aeb7ae; }
+  button:focus-visible { outline: 2.5px solid var(--emerald); outline-offset: 2px; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  svg.ic {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+
+  /* Header */
+  header {
+    height: 76px;
+    padding: 0 36px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .logo { width: 32px; height: 32px; color: var(--emerald); flex: none; }
+  .brand-title { font-size: 20px; font-weight: 700; letter-spacing: -0.6px; }
+  .sep { height: 22px; border-left: 1px solid var(--line); margin: 0 6px; flex: none; }
+  .portal-label { font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .portal-label .muted { color: var(--ink-2); }
+  .mode-pill {
+    margin-left: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: #f3f5f1;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+  .mode-pill.live { color: var(--emerald); background: var(--emerald-soft); border-color: #b7dbd1; }
+  .header-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .btn-subtle {
+    font-size: 13.5px;
+    font-weight: 550;
+    padding: 8px 11px;
+    color: var(--ink-2);
+    border-color: transparent;
+  }
+  .btn-subtle:hover { background: #f1f3ee; border-color: transparent; color: var(--ink); }
+
+  /* Main Two-Pane Desk */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(380px, 0.92fr);
+    min-height: calc(100vh - 76px - 76px);
+  }
+
+  /* Left Drafting Desk */
+  .desk {
+    position: relative;
+    background: radial-gradient(var(--desk-dot) 0.9px, transparent 1px) 0 0 / 17px 17px, var(--desk);
+    border-right: 1px solid #cdd5cf;
+    overflow: hidden;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+  .desk.drag-over {
+    box-shadow: inset 0 0 0 3px var(--emerald);
+  }
+
+  .desk-chrome {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 0;
+    pointer-events: none;
+  }
+  .desk-chrome > * { pointer-events: auto; }
+
+  .view-menu-wrap { position: relative; }
+  .chip-btn {
+    background: #fdfdf9;
+    border: 1px solid #cfd5ce;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(32, 55, 45, 0.06);
+  }
+  .view-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 256px;
+    background: #fffefa;
+    border: 1px solid #cfd5ce;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(24, 39, 29, 0.14);
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .view-dropdown.open { display: flex; }
+  .view-opt {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 11px;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 550;
+    width: 100%;
+    text-align: left;
+  }
+  .view-opt.active { background: var(--emerald-soft); color: var(--emerald); font-weight: 650; }
+  .view-opt small { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+
+  .zoom-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #fdfdf9;
+    border: 1px solid #cfd5ce;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    box-shadow: 0 2px 5px rgba(32, 55, 45, 0.05);
+  }
+  .zoom-pill button {
+    border: none;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+  .zoom-val { font: 600 13px var(--mono); min-width: 44px; text-align: center; color: var(--ink-2); }
+
+  /* Desk Stage Container */
+  .desk-stage {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    padding: 18px 24px 28px;
+  }
+
+  /* View 1: Fanned Physical Documents (Astra Blueprint Signature) */
+  .fan-canvas {
+    position: relative;
+    width: 720px;
+    height: 670px;
+    margin: 6px auto 0;
+    transform-origin: top center;
+    transition: transform 160ms ease;
+  }
+
+  .paper {
+    position: absolute;
+    padding: 22px 28px;
+    background: #fffefa;
+    box-shadow: 0 1px 2px rgba(24, 39, 29, 0.24), 0 6px 14px rgba(36, 58, 43, 0.1), 0 21px 36px -12px rgba(38, 59, 46, 0.2);
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .paper:hover {
+    box-shadow: 0 3px 6px rgba(24, 39, 29, 0.24), 0 14px 28px rgba(36, 58, 43, 0.18);
+  }
+  .paper.front { z-index: 12 !important; }
+
+  .paper-pan {
+    left: 46px;
+    top: 16px;
+    width: 468px;
+    min-height: 256px;
+    transform: rotate(-5.5deg);
+    border-radius: 15px;
+    color: #233e65;
+    background:
+      repeating-radial-gradient(ellipse at 95% 90%, transparent 0 4px, rgba(72, 128, 165, 0.14) 4px 5px),
+      linear-gradient(115deg, #c6e1f2, #e1e6fa 64%, #b8d6e7);
+    z-index: 2;
+  }
+  .paper-pan .doc-head {
+    display: flex;
+    justify-content: space-between;
+    font: 700 14px var(--serif);
+    border-bottom: 1px solid rgba(54, 86, 122, 0.32);
+    padding-bottom: 11px;
+    line-height: 1.35;
+  }
+  .paper-pan .lbl { display: block; margin: 18px 0 7px; font-size: 13px; opacity: 0.85; }
+  .paper-pan .id-sub { margin-top: 16px; font: 600 13px var(--mono); letter-spacing: 1px; opacity: 0.8; }
+  .qr-box {
+    width: 64px;
+    height: 64px;
+    position: absolute;
+    right: 32px;
+    top: 88px;
+    background:
+      repeating-conic-gradient(#344c69 0 25%, transparent 0 50%) 0 0 / 11px 13px,
+      repeating-conic-gradient(#344c69 0 25%, transparent 0 50%) 0 0 / 7px 9px;
+    border: 5px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .paper-cert {
+    left: 168px;
+    top: 212px;
+    width: 492px;
+    min-height: 310px;
+    transform: rotate(3.6deg);
+    outline: 3px double rgba(181, 148, 94, 0.55);
+    outline-offset: -12px;
+    background: #fffcf2;
+    color: #463928;
+    z-index: 3;
+  }
+  .paper-cert .doc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: #86622e;
+    border-bottom: 1px solid rgba(181, 148, 94, 0.45);
+    padding: 4px 0 11px;
+  }
+  .caps { font: 700 11.5px var(--mono); letter-spacing: 1.4px; }
+  .paper-cert .lbl { margin: 16px 0 7px; font-size: 14px; font-family: var(--dev); }
+  .paper-cert .meta-row { margin-top: 18px; font-size: 13.5px; color: #6c5942; display: flex; gap: 18px; }
+  .stamp {
+    position: absolute;
+    right: 34px;
+    top: 78px;
+    width: 80px;
+    height: 80px;
+    border: 4px double rgba(83, 103, 166, 0.65);
+    border-radius: 50%;
+    color: rgba(83, 103, 166, 0.72);
+    transform: rotate(-18deg);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font: 11px/1.35 var(--serif);
+    outline: 1px dashed rgba(83, 103, 166, 0.55);
+    outline-offset: -8px;
+  }
+
+  .paper-bill {
+    left: 62px;
+    top: 382px;
+    width: 534px;
+    transform: rotate(-2.4deg);
+    padding: 22px 26px 24px;
+    z-index: 4;
+  }
+  .paper-bill .doc-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: #983e32;
+    border-bottom: 2px solid #983e32;
+    padding-bottom: 11px;
+  }
+  .paper-bill .doc-head b { font-size: 17px; font-family: var(--dev); }
+  .paper-bill .doc-head small { display: block; font: 600 10.5px var(--mono); letter-spacing: 0.7px; margin-top: 2px; }
+  .paper-bill table { border-collapse: collapse; width: 100%; margin-top: 13px; font-size: 14.5px; }
+  .paper-bill td { border: 1px solid #cbc9bf; padding: 7px 12px; }
+  .paper-bill td:first-child { width: 42%; color: #655f59; font-family: var(--dev); }
+  .paper-bill td:last-child { font-weight: 600; font-family: var(--dev); }
+
+  mark.hl {
+    color: inherit;
+    background: linear-gradient(178deg, transparent 5%, #ffe28b 6% 92%, transparent 93%);
+    padding: 2px 6px;
+    margin-left: -4px;
+    font-weight: 650;
+    font-size: 21px;
+    border-radius: 2px;
+  }
+  .paper-pan mark.hl { font-size: 22px; letter-spacing: 0.4px; }
+
+  /* View 2 & 3: Real Rendered Originals + EN Drafts / Excluded */
+  .inspector-view {
+    max-width: 780px;
+    margin: 12px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .doc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .doc-tab {
+    background: #fdfdf9;
+    border: 1px solid #cfd5ce;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .doc-tab.active {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+  }
+  .doc-tab .kb { font: 500 11.5px var(--mono); opacity: 0.8; }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .compare-grid.single { grid-template-columns: 1fr; max-width: 540px; }
+  .sheet-card {
+    background: #fffefa;
+    border: 1px solid #ced4cd;
+    border-radius: 10px;
+    box-shadow: 0 8px 22px rgba(24, 39, 29, 0.1);
+    overflow: hidden;
+  }
+  .sheet-card-bar {
+    padding: 10px 14px;
+    background: #f6f8f5;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .sheet-card-bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sheet-card-bar .mono { font: 600 11.5px var(--mono); color: var(--emerald); flex-shrink: 0; white-space: nowrap; }
+  .sheet-card > img { width: 100%; max-height: 440px; object-fit: cover; object-position: top; display: block; }
+  .sheet-text {
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .raw-mini {
+    margin: 0 14px 14px;
+    padding: 10px 12px;
+    background: #f4f6f3;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .raw-mini img {
+    width: 58px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    flex: none;
+  }
+
+  /* Right Focused Decision Pane */
+  aside {
+    padding: 54px 52px 36px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--emerald);
+    font-weight: 650;
+    font-size: 14.5px;
+  }
+  .eyebrow.rust { color: var(--rust); }
+
+  aside h1 {
+    font: 44px/1.1 var(--serif);
+    letter-spacing: -1.5px;
+    margin: 18px 0 16px;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .draft-card {
+    margin: 28px 0 22px;
+    background: #ffffff;
+    border: 1px solid #dcded7;
+    box-shadow: 0 3px 6px rgba(34, 51, 38, 0.04);
+    border-radius: 13px;
+    padding: 22px;
+  }
+  .draft-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .draft-card-head svg { color: var(--emerald); width: 22px; height: 22px; }
+  .draft-quote {
+    font: 17.5px/1.55 var(--serif);
+    color: #37433e;
+    border-top: 1px solid #e3e5de;
+    margin: 16px 0 0;
+    padding-top: 16px;
+  }
+  .draft-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    font-size: 13.5px;
+    color: var(--ink-3);
+  }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 54px;
+    background: var(--emerald);
+    color: #ffffff;
+    font-size: 16.5px;
+    font-weight: 650;
+    border: none;
+    box-shadow: 0 3px 6px rgba(0, 67, 50, 0.16);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 10px;
+    padding: 12px 18px;
+  }
+  .primary-btn:hover { background: var(--emerald-hover); }
+
+  .secondary-link {
+    margin-top: 16px;
+    border: none;
+    background: none;
+    color: #485a54;
+    font-size: 14.5px;
+    font-weight: 550;
+    padding: 8px 12px;
+    width: 100%;
+  }
+  .secondary-link:hover { background: #f3f5f1; color: var(--ink); }
+
+  /* Ready File List (State B) */
+  .ready-list {
+    margin: 22px 0;
+    border: 1px solid #dcded7;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .ready-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eceee8;
+    font-size: 14px;
+  }
+  .ready-row:last-child { border-bottom: none; }
+  .ready-name { font-weight: 600; color: var(--ink); }
+  .ready-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .ready-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .kb-tag { font: 600 12.5px var(--mono); color: var(--emerald); }
+  .pdf-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--emerald);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .pdf-link:hover { background: var(--emerald-soft); }
+
+  /* Notice banner inside aside */
+  .notice {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    background: var(--rust-soft);
+    border: 1px solid var(--rust-line);
+    color: #6e3d17;
+    display: none;
+  }
+  .notice.show { display: block; }
+
+  /* Processing Overlay */
+  .busy-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(253, 252, 248, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .busy-overlay.show { display: flex; }
+  .busy-card {
+    background: #fffefa;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 28px 34px;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 18px 42px rgba(24, 39, 29, 0.14);
+  }
+  .busy-card h2 { font: 24px/1.2 var(--serif); margin: 0 0 8px; }
+  .busy-card p { font-size: 14.5px; color: var(--ink-2); margin: 0; }
+
+  /* Footer */
+  footer {
+    min-height: 76px;
+    padding: 14px 36px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    background: var(--bg);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .foot-btn {
+    border: none;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    gap: 9px;
+  }
+  .foot-btn b { color: var(--ink); font-weight: 650; }
+  .foot-btn.ok svg { color: var(--emerald); }
+  .foot-end {
+    margin-left: auto;
+    color: var(--rust);
+  }
+  .foot-end b { color: var(--ink); }
+  .foot-end svg { color: var(--rust); }
+
+  .mobile-names {
+    display: none;
+    margin: 18px 0 4px;
+    padding: 12px 14px;
+    background: #f7f8f4;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    gap: 8px;
+    flex-direction: column;
+  }
+  .mobile-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+  .mobile-name-row span { color: var(--ink-3); }
+  .mobile-name-row mark.hl { font-size: 15px; margin-left: 0; padding: 1px 5px; }
+  .mobile-scan-jump {
+    border: none;
+    padding: 4px 0 0;
+    justify-content: flex-start;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--emerald);
+  }
+  .mobile-scan-jump:hover { background: none; text-decoration: underline; }
+
+  /* Responsive mobile / narrow */
+  @media (max-width: 1080px) {
+    header { padding: 10px 18px; height: auto; min-height: 60px; flex-wrap: wrap; gap: 10px; }
+    header .sep { display: none; }
+    .mode-pill { display: none; }
+    #runLiveSampleBtn { display: none; }
+    .mobile-names { display: flex; }
+    main { grid-template-columns: 1fr; }
+    aside { order: 1; padding: 30px 22px 28px; }
+    aside h1 { font-size: 34px; }
+    .desk { order: 2; border-right: none; border-top: 1px solid #cdd5cf; min-height: 520px; }
+    .fan-canvas { transform: scale(0.5); width: 720px; height: 360px; margin-left: -175px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    footer { padding: 14px 18px; }
+    .foot-end { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+    <path fill="currentColor" d="M2 7h12l4 4h15v20H2Z"/>
+    <path fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m10 20 5 5 11-11"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10l4 4h10"/>
+  </svg>
+  <span class="brand-title">Packet Finisher</span>
+  <span class="sep"></span>
+  <span class="portal-label"><b>Education loan</b> <span class="muted">/ Co-applicant KYC</span></span>
+  <span id="modePill" class="mode-pill" hidden></span>
+
+  <div class="header-end">
+    <button id="runLiveSampleBtn" class="btn-subtle" hidden title="Run the built-in messy Indian document bundle live through Sarvam APIs">Run live sample</button>
+    <button id="addFilesBtn" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add files
+    </button>
+    <input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" hidden>
+  </div>
+</header>
+
+<main>
+  <section id="desk" class="desk" aria-label="Document desk">
+    <div class="desk-chrome">
+      <div class="view-menu-wrap">
+        <button id="viewMenuBtn" class="chip-btn" type="button" aria-expanded="false" aria-haspopup="menu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+          <span id="viewMenuLabel">Compare originals</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+        <div id="viewDropdown" class="view-dropdown" role="menu">
+          <button class="view-opt active" data-view="fan" role="menuitem"><span>Name comparison fan</span><small>3 docs</small></button>
+          <button class="view-opt" data-view="originals" role="menuitem"><span>Deskewed scans &amp; EN drafts</span><small id="origCount">4 PDFs</small></button>
+          <button class="view-opt" data-view="excluded" role="menuitem"><span>Excluded expired file</span><small id="excCount">1 held</small></button>
+        </div>
+      </div>
+
+      <div class="zoom-pill" id="zoomControls" aria-label="Zoom controls">
+        <button id="zoomOutBtn" type="button" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <span id="zoomVal" class="zoom-val">100%</span>
+        <button id="zoomInBtn" type="button" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+
+    <div id="deskStage" class="desk-stage"></div>
+  </section>
+
+  <aside id="decisionPane" aria-live="polite"></aside>
+</main>
+
+<footer id="packetFooter"></footer>
+
+<div id="busyOverlay" class="busy-overlay" role="status" aria-live="assertive">
+  <div class="busy-card">
+    <h2 id="busyTitle">Preparing packet…</h2>
+    <p id="busyDesc">Running Sarvam Document AI, Mayura translation, Prism checks, and &lt;200 KB PDF packing.</p>
+  </div>
+</div>
+
+<script>
+const state = {
+  session: null,
+  liveConfigured: false,
+  view: 'fan',       // 'fan' | 'originals' | 'excluded'
+  selectedDocIdx: 3, // default to Marathi sideways bill in originals view
+  zoom: 100,
+  frontCard: 'bill',
+  errorMsg: '',
+};
+
+const $ = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function setBusy(on, title = 'Preparing packet…', desc = '') {
+  $('busyTitle').textContent = title;
+  if (desc) $('busyDesc').textContent = desc;
+  $('busyOverlay').classList.toggle('show', on);
+}
+
+async function init() {
+  try {
+    const h = await fetch('/api/health').then((r) => r.json());
+    state.liveConfigured = Boolean(h.live_api_configured);
+    $('runLiveSampleBtn').hidden = !state.liveConfigured;
+  } catch (_) {}
+  await loadSample(false);
+}
+
+async function loadSample(live = false) {
+  setBusy(true, live ? 'Running live Sarvam pipeline…' : 'Compiling sample packet…',
+    live ? 'Calling Document AI split/parse, Mayura formal, Prism, and Sarvam 105B.' : 'Splitting scans, deskewing 270°, and packing <200 KB PDFs locally.');
+  state.errorMsg = '';
+  try {
+    const r = await fetch(`/api/sample?live=${live ? 'true' : 'false'}`, { method: 'POST' });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Could not prepare sample packet.');
+    state.session = data;
+    state.view = 'fan';
+    state.selectedDocIdx = Math.max(0, data.documents.findIndex((d) => d.rotation_cw > 0));
+    render();
+  } catch (err) {
+    state.errorMsg = err.message;
+    render();
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function uploadFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const fd = new FormData();
+  for (const f of fileList) fd.append('files', f);
+  fd.append('portal_id', 'education_loan_kyc');
+  fd.append('max_kb', '200');
+  setBusy(true, 'Finishing your packet…', 'Splitting merged scans, detecting rotation, translating regional bills, and packing <200 KB PDFs via Sarvam AI.');
+  state.errorMsg = '';
+  try {
+    const r = await fetch('/api/process', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Upload processing failed.');
+    state.session = data;
+    state.view = data.name_variants.length >= 2 ? 'fan' : 'originals';
+    state.selectedDocIdx = 0;
+    render();
+  } catch (err) {
+    state.errorMsg = err.message;
+    render();
+  } finally {
+    setBusy(false);
+    $('fileInput').value = '';
+  }
+}
+
+async function submitDecision(decision) {
+  if (!state.session) return;
+  state.errorMsg = '';
+  try {
+    const r = await fetch(`/api/sessions/${state.session.session_id}/decision`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Could not update decision.');
+    state.session = data;
+    render();
+  } catch (err) {
+    state.errorMsg = err.message;
+    render();
+  }
+}
+
+function renderHeader() {
+  const s = state.session;
+  const pill = $('modePill');
+  if (!s) { pill.hidden = true; return; }
+  pill.hidden = false;
+  if (s.mode === 'live') {
+    pill.textContent = `Live · ${s.timings.total_s} s`;
+    pill.className = 'mode-pill live';
+  } else {
+    pill.textContent = 'Sample packet';
+    pill.className = 'mode-pill';
+  }
+}
+
+function renderDesk() {
+  const s = state.session;
+  const stage = $('deskStage');
+  if (!s) { stage.innerHTML = ''; return; }
+
+  $('origCount').textContent = `${s.documents.length} PDFs`;
+  $('excCount').textContent = s.excluded.length ? `${s.excluded.length} held` : 'None';
+  $('zoomControls').style.visibility = state.view === 'fan' ? 'visible' : 'hidden';
+
+  const viewLabels = {
+    fan: 'Compare originals',
+    originals: 'Deskewed scans & EN drafts',
+    excluded: 'Excluded expired file',
+  };
+  $('viewMenuLabel').textContent = viewLabels[state.view];
+  document.querySelectorAll('.view-opt').forEach((el) => {
+    el.classList.toggle('active', el.dataset.view === state.view);
+  });
+
+  if (state.view === 'fan') {
+    const pickVar = (pred, idx) => s.name_variants.find(pred) || s.name_variants[idx];
+    const vPan = pickVar((v) => /pan/i.test(v.doc_label), 0) || { name: 'R. K. KULKARNI', doc_label: 'PAN Identity Card' };
+    const vCert = pickVar((v) => /income|cert/i.test(v.doc_label), 1) || { name: 'राजेश कृष्ण कुलकर्णी', doc_label: 'Income Certificate' };
+    const vBill = pickVar((v) => /bill|utility|electric/i.test(v.doc_label), 2) || { name: 'राजेश कृ. कुलकर्णी', doc_label: 'Electricity Bill' };
+    const billDoc = s.documents.find((d) => d.rotation_cw > 0 || d.language_code === 'mr-IN') || s.documents[s.documents.length - 1];
+    const scale = state.zoom / 100;
+
+    stage.innerHTML = `
+      <div class="fan-canvas" style="transform: scale(${scale});">
+        <div class="paper paper-pan ${state.frontCard === 'pan' ? 'front' : ''}" data-card="pan" tabindex="0" role="button" aria-label="PAN card showing ${esc(vPan.name)}">
+          <div class="doc-head">
+            <span>आयकर विभाग<br>INCOME TAX DEPARTMENT</span>
+            <span style="text-align:right">भारत सरकार<br>GOVT. OF INDIA</span>
+          </div>
+          <span class="lbl">PAN · नाम / Name</span>
+          <mark class="hl">${esc(vPan.name)}</mark>
+          <div class="id-sub">${esc(s.reference_id || 'ABCDE1234F')}</div>
+          <div class="qr-box" aria-hidden="true"></div>
+        </div>
+
+        <div class="paper paper-cert ${state.frontCard === 'cert' ? 'front' : ''}" data-card="cert" tabindex="0" role="button" aria-label="Income certificate showing ${esc(vCert.name)}">
+          <div class="doc-head">
+            <b style="font-family:var(--dev);font-size:17px;">आय प्रमाण पत्र</b>
+            <span class="caps">INCOME CERTIFICATE</span>
+          </div>
+          <p class="lbl">आवेदक का नाम</p>
+          <mark class="hl">${esc(vCert.name)}</mark>
+          <div class="stamp" aria-hidden="true">★<br>प्रमाणित<br>✦</div>
+        </div>
+
+        <div class="paper paper-bill ${state.frontCard === 'bill' ? 'front' : ''}" data-card="bill" tabindex="0" role="button" aria-label="Electricity bill showing ${esc(vBill.name)}">
+          <div class="doc-head">
+            <svg class="ic" style="width:30px;height:30px" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>
+            <div>
+              <b>महाराष्ट्र राज्य विद्युत वितरण कंपनी मर्यादित</b>
+              <small>MSEDCL &nbsp; / &nbsp; ELECTRICITY BILL${billDoc && billDoc.rotation_cw ? ' &nbsp; · &nbsp; AUTO-ROTATED ' + billDoc.rotation_cw + '°' : ''}</small>
+            </div>
+          </div>
+          <table>
+            <tr><td>ग्राहक नाव</td><td><mark class="hl">${esc(vBill.name)}</mark></td></tr>
+            <tr><td>बिल दिनांक</td><td>१०/१२/२०२६</td></tr>
+            <tr><td>देय रक्कम</td><td>₹२,३४०/-</td></tr>
+            <tr><td>अंतिम दिनांक</td><td>२८/१२/२०२६</td></tr>
+          </table>
+        </div>
+      </div>`;
+
+    stage.querySelectorAll('.paper').forEach((card) => {
+      const bringFront = () => {
+        state.frontCard = card.dataset.card;
+        stage.querySelectorAll('.paper').forEach((c) => c.classList.toggle('front', c === card));
+      };
+      card.addEventListener('click', bringFront);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bringFront(); } });
+    });
+    return;
+  }
+
+  if (state.view === 'originals') {
+    const doc = s.documents[state.selectedDocIdx] || s.documents[0];
+    if (!doc) { stage.innerHTML = '<p>No compiled documents yet.</p>'; return; }
+    const tabs = s.documents.map((d, i) => `
+      <button type="button" class="doc-tab ${i === state.selectedDocIdx ? 'active' : ''}" data-doc-idx="${i}">
+        ${esc(d.slot_label)} <span class="kb">${d.size_kb} KB</span>
+      </button>
+    `).join('');
+
+    const rawInset = doc.raw_preview_data_url ? `
+      <div class="raw-mini">
+        <img src="${doc.raw_preview_data_url}" alt="Original rotated upload">
+        <div><b>Uploaded sideways (${doc.rotation_cw}°)</b><br>Document AI detected orientation automatically; PyMuPDF rotated upright and compressed to ${doc.size_kb} KB.</div>
+      </div>` : '';
+
+    const rightCard = doc.has_en_draft ? `
+      <div class="sheet-card">
+        <div class="sheet-card-bar">
+          <span>Attached English draft (Mayura v1)</span>
+          <span class="mono">formal · intl numerals</span>
+        </div>
+        <div class="sheet-text">${esc(doc.translation_en)}</div>
+      </div>` : '';
+
+    stage.innerHTML = `
+      <div class="inspector-view">
+        <div class="doc-tabs">${tabs}</div>
+        <div class="compare-grid ${doc.has_en_draft ? '' : 'single'}">
+          <div class="sheet-card">
+            <div class="sheet-card-bar">
+              <span>${esc(doc.output_filename)}</span>
+              <span class="mono">${doc.size_kb} / ${s.max_kb} KB</span>
+            </div>
+            <img src="${doc.preview_data_url}" alt="${esc(doc.slot_label)} preview">
+            ${rawInset}
+          </div>
+          ${rightCard}
+        </div>
+      </div>`;
+
+    stage.querySelectorAll('.doc-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedDocIdx = Number(btn.dataset.docIdx);
+        renderDesk();
+      });
+    });
+    return;
+  }
+
+  if (state.view === 'excluded') {
+    const exc = s.excluded[0];
+    if (!exc) {
+      stage.innerHTML = '<div class="inspector-view"><div class="sheet-card"><div class="sheet-text">No files were excluded. All uploaded documents passed recency and portal rules.</div></div></div>';
+      return;
+    }
+    stage.innerHTML = `
+      <div class="inspector-view">
+        <div class="compare-grid">
+          <div class="sheet-card">
+            <div class="sheet-card-bar">
+              <span>${esc(exc.source_filename)} (${esc(exc.language_label)})</span>
+              <span class="mono" style="color:var(--rust)">Held out · ${esc(exc.bill_date)}</span>
+            </div>
+            <img src="${exc.preview_data_url}" alt="Excluded ${esc(exc.slot_label)}">
+          </div>
+          <div class="sheet-card">
+            <div class="sheet-card-bar">
+              <span>Why it was excluded</span>
+              <span class="mono" style="color:var(--rust)">&gt;90 days old</span>
+            </div>
+            <div class="sheet-text"><b>${esc(exc.reason)}</b>\n\nKeeping an expired utility bill out of the upload ZIP prevents an automatic portal rejection.\n\n<b>Formal English reading (Mayura v1):</b>\n${esc(exc.translation_en || '')}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function renderAside() {
+  const s = state.session;
+  const pane = $('decisionPane');
+  if (!s) {
+    pane.innerHTML = `<p class="lead">Loading packet…</p><div class="notice ${state.errorMsg ? 'show' : ''}">${esc(state.errorMsg)}</div>`;
+    return;
+  }
+
+  const errHtml = `<div class="notice ${state.errorMsg ? 'show' : ''}">${esc(state.errorMsg)}</div>`;
+
+  if (s.affidavit_decision === 'pending') {
+    const countWord = s.name_variants.length === 3 ? 'all three names' : 'these names';
+    const mobileRows = s.name_variants.slice(0, 3).map((v) => `
+      <div class="mobile-name-row">
+        <span>${esc(v.doc_label)}</span>
+        <mark class="hl">${esc(v.name)}</mark>
+      </div>
+    `).join('');
+    pane.innerHTML = `
+      <div class="eyebrow">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21a8 7 0 0 1 12-6M15 18l2 2 5-6"/></svg>
+        Final review
+      </div>
+      <h1>Do ${countWord}<br>refer to one person?</h1>
+      <p class="lead">The PAN uses initials, the income certificate gives the full name, and the Marathi bill shortens the middle name.</p>
+
+      <div class="mobile-names" aria-label="Detected names across source documents">
+        ${mobileRows}
+        <button id="mobileScanJumpBtn" class="mobile-scan-jump" type="button">Inspect original scans ↓</button>
+      </div>
+
+      <div class="draft-card">
+        <div class="draft-card-head">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h4"/></svg>
+          One-and-Same-Person affidavit
+        </div>
+        <p class="draft-quote">“${esc(s.affidavit_statement)}”</p>
+        <div class="draft-foot">
+          <span>English draft · Review and sign before submission</span>
+        </div>
+      </div>
+
+      <button id="confirmAffidavitBtn" class="primary-btn" type="button">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        Yes, add affidavit draft to packet
+      </button>
+      <button id="differentPeopleBtn" class="secondary-link" type="button">These are different people</button>
+      ${errHtml}
+    `;
+    $('confirmAffidavitBtn').addEventListener('click', () => submitDecision('include'));
+    $('differentPeopleBtn').addEventListener('click', () => submitDecision('different_people'));
+    $('mobileScanJumpBtn').addEventListener('click', () => {
+      state.view = 'originals';
+      renderDesk();
+      $('desk').scrollIntoView({ behavior: 'smooth' });
+    });
+    return;
+  }
+
+  if (s.affidavit_decision === 'different_people') {
+    pane.innerHTML = `
+      <div class="eyebrow rust">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        Hold upload
+      </div>
+      <h1>Affidavit withheld.</h1>
+      <p class="lead">Because these documents belong to different people, no One-and-Same-Person declaration was added. Upload matching co-applicant documents before submitting.</p>
+
+      <div style="margin-top:28px;display:flex;flex-direction:column;gap:12px;">
+        <button id="replaceFilesBtn" class="primary-btn" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Upload matching files
+        </button>
+        <a class="secondary-link" style="text-align:center;text-decoration:none;" href="/api/sessions/${esc(s.session_id)}/zip" download>Download verified files without affidavit (${s.zip_kb} KB)</a>
+        <button id="undoDifferentBtn" class="secondary-link" type="button">Actually, they are the same person</button>
+      </div>
+      ${errHtml}
+    `;
+    $('replaceFilesBtn').addEventListener('click', () => $('fileInput').click());
+    $('undoDifferentBtn').addEventListener('click', () => submitDecision('pending'));
+    return;
+  }
+
+  // State B: Ready to Download ("include" or "not_needed")
+  const rows = s.documents.map((d) => `
+    <div class="ready-row">
+      <div>
+        <div class="ready-name">${esc(d.slot_label)}</div>
+        <div class="ready-sub">${esc(d.status_note)}</div>
+      </div>
+      <div class="ready-right">
+        <span class="kb-tag">${d.size_kb} KB</span>
+        <a class="pdf-link" href="/api/sessions/${esc(s.session_id)}/pdf/${encodeURIComponent(d.output_filename)}" target="_blank" rel="noopener">Open</a>
+      </div>
+    </div>
+  `).join('');
+
+  const affRow = s.affidavit_decision === 'include' ? `
+    <div class="ready-row">
+      <div>
+        <div class="ready-name">One-and-Same-Person Affidavit</div>
+        <div class="ready-sub">Pre-filled English draft · review &amp; sign</div>
+      </div>
+      <div class="ready-right">
+        <span class="kb-tag">${s.affidavit_kb ? s.affidavit_kb + ' KB' : '&lt; 50 KB'}</span>
+        <a class="pdf-link" href="/api/sessions/${esc(s.session_id)}/pdf/05_One_and_Same_Person_Affidavit_Draft.pdf" target="_blank" rel="noopener">Open</a>
+      </div>
+    </div>` : '';
+
+  const docCount = s.documents.length + (s.affidavit_decision === 'include' ? 1 : 0);
+  const signNote = s.affidavit_decision === 'include'
+    ? 'Sign the included affidavit draft (and any regional translation drafts if attestation is required) before portal upload.'
+    : 'Review all translated drafts against the attached originals before portal upload.';
+  pane.innerHTML = `
+    <div class="eyebrow">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+      ZIP compiled
+    </div>
+    <h1>Your packet ZIP<br>is ready to download.</h1>
+    <p class="lead">Every PDF is deskewed and strictly under ${s.max_kb} KB. ${signNote}</p>
+
+    <div class="ready-list">
+      ${rows}
+      ${affRow}
+    </div>
+
+    <a id="downloadZipBtn" class="primary-btn" href="/api/sessions/${esc(s.session_id)}/zip" download="${esc(s.zip_filename)}">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+      Download Packet ZIP (${docCount} PDFs · ${s.zip_kb} KB)
+    </a>
+    <button id="reopenReviewBtn" class="secondary-link" type="button">Change affidavit decision</button>
+    ${errHtml}
+  `;
+  $('reopenReviewBtn').addEventListener('click', () => submitDecision('pending'));
+}
+
+function renderFooter() {
+  const s = state.session;
+  const foot = $('packetFooter');
+  if (!s) { foot.innerHTML = ''; return; }
+  const count = s.documents.length + (s.affidavit_decision === 'include' ? 1 : 0);
+  const hasEn = s.documents.some((d) => d.has_en_draft);
+  const exc = s.excluded[0];
+
+  foot.innerHTML = `
+    <button id="footPacketBtn" class="foot-btn ok" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M2 5h8l3 3h9v12H2Z"/></svg>
+      <b>Packet ZIP · ${count} PDFs under ${s.max_kb} KB each</b>
+    </button>
+    ${hasEn ? '<span class="sep"></span><span>English translation drafts included</span>' : ''}
+    ${exc ? `
+      <button id="footExcludedBtn" class="foot-btn foot-end" type="button">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
+        <b>${esc(exc.slot_label)} excluded</b>
+        <span>Over 90 days old</span>
+      </button>` : ''}
+  `;
+  $('footPacketBtn').addEventListener('click', () => { state.view = 'originals'; renderDesk(); });
+  if (exc) {
+    $('footExcludedBtn').addEventListener('click', () => { state.view = 'excluded'; renderDesk(); });
+  }
+}
+
+function render() {
+  renderHeader();
+  renderDesk();
+  renderAside();
+  renderFooter();
+}
+
+// Chrome interactions
+$('addFilesBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => uploadFiles(e.target.files));
+$('runLiveSampleBtn').addEventListener('click', () => loadSample(true));
+
+$('viewMenuBtn').addEventListener('click', () => {
+  const open = $('viewDropdown').classList.toggle('open');
+  $('viewMenuBtn').setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.view-menu-wrap')) {
+    $('viewDropdown').classList.remove('open');
+    $('viewMenuBtn').setAttribute('aria-expanded', 'false');
+  }
+});
+document.querySelectorAll('.view-opt').forEach((opt) => {
+  opt.addEventListener('click', () => {
+    state.view = opt.dataset.view;
+    $('viewDropdown').classList.remove('open');
+    $('viewMenuBtn').setAttribute('aria-expanded', 'false');
+    renderDesk();
+  });
+});
+
+$('zoomOutBtn').addEventListener('click', () => {
+  state.zoom = Math.max(75, state.zoom - 10);
+  $('zoomVal').textContent = `${state.zoom}%`;
+  renderDesk();
+});
+$('zoomInBtn').addEventListener('click', () => {
+  state.zoom = Math.min(125, state.zoom + 10);
+  $('zoomVal').textContent = `${state.zoom}%`;
+  renderDesk();
+});
+
+// Drag & drop files directly onto desk
+const deskEl = $('desk');
+deskEl.addEventListener('dragover', (e) => { e.preventDefault(); deskEl.classList.add('drag-over'); });
+deskEl.addEventListener('dragleave', () => deskEl.classList.remove('drag-over'));
+deskEl.addEventListener('drop', (e) => {
+  e.preventDefault();
+  deskEl.classList.remove('drag-over');
+  if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files);
+});
+
+init();
+</script>
+</body>
+</html>
