@@ -2,3 +2,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Keep recordings local
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.webm

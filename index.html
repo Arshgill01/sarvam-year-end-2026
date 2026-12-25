@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Earcheck · Bus 42</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+    background: #f5f3ec; color: #182c28; font: 17px/1.45 system-ui, sans-serif }
+  main { width: min(100%, 32rem); min-width: 0 }
+  header { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.04em }
+  svg { width: 34px; height: 32px; color: #ba421e }
+  h1 { font: 500 clamp(2.1rem, 7vw, 3rem)/1.06 Georgia, serif; letter-spacing: -.04em; margin: 30px 0 22px }
+  p { margin: 0 0 20px; color: #4b5c54 }
+  label { display: block; margin: 14px 0; font-weight: 650 }
+  input { display: block; width: 100%; margin-top: 6px; font: 16px system-ui }
+  input::file-selector-button { border: 1px solid #abb3a9; background: transparent; padding: 10px; margin-right: 12px; border-radius: 6px }
+  button { font: 650 1rem system-ui; border: 0; background: #193e34; color: white; border-radius: 8px; padding: 16px 20px; cursor: pointer }
+  :focus-visible { outline: 3px solid #bd4821; outline-offset: 4px }
+  button:hover { filter: brightness(1.15) }
+  form button { margin-top: 12px }
+  .quiet { color: inherit; background: none; text-decoration: underline; text-underline-offset: 4px; font-weight: 500 }
+  #tickets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 22px 0 4px }
+  #tickets button { background: #fffdf8; color: inherit; border: 1px solid #b2b9af; padding: 0; overflow: hidden }
+  #tickets button:hover { border-color: #193e34; box-shadow: 0 0 0 1px #193e34; filter: none }
+  #tickets span { display: block; background: #193e34; color: white; padding: 8px; border-bottom: 2px dashed #f5f3ec }
+  #tickets strong { display: block; font-size: 3.5rem; line-height: 1.2; letter-spacing: -.05em; padding-bottom: 16px }
+  #tickets small { display: block; padding-top: 14px; font-size: 1rem; font-weight: 500 }
+  #feedback { margin-top: 18px; color: #973413 }
+  #feedback:empty { margin: 0 }
+  [hidden] { display:none !important }
+</style>
+<main>
+  <header>
+    <svg viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M3 14v4m7-10v16m7-21v26m7-19v12m7-8v4"/>
+    </svg>Earcheck
+  </header>
+  <form id="setup">
+    <h1>Pair two announcements</h1>
+    <p>Use the same voice and wording for bus 42. Change only the seat. Both clips stay on this device.</p>
+    <label>Seat 13<input required type="file" accept="audio/*" id="a"></label>
+    <label>Seat 30<input required type="file" accept="audio/*" id="b"></label>
+    <button>Switch to listener view</button>
+  </form>
+  <section id="trial" hidden>
+    <h1 id="title" aria-live="polite">Which seat did you hear?</h1>
+    <p id="result" hidden></p>
+    <button id="play">▶ Play announcement</button>
+    <div id="answers" hidden>
+      <div id="tickets"></div>
+      <button id="unsure" class="quiet">I’m not sure</button>
+    </div>
+    <button id="again" hidden>Next listener</button>
+    <button id="reset" class="quiet" hidden>Change clips</button>
+  </section>
+  <p id="feedback" role="alert"></p>
+</main>
+<script>
+  const el = id => document.getElementById(id)
+  const audio = new Audio()
+  let clips, target, plays, answered
+
+  function setup(message = '') {
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+    if (clips) Object.values(clips).forEach(url => URL.revokeObjectURL(url))
+    clips = null
+    el('trial').hidden = true
+    el('setup').hidden = false
+    el('feedback').textContent = message
+    el('a').focus()
+  }
+
+  function start() {
+    target = Math.random() < .5 ? 13 : 30
+    plays = 0
+    answered = false
+    el('setup').hidden = true
+    el('trial').hidden = false
+    el('feedback').textContent = ''
+    el('title').textContent = 'Listen for your seat'
+    el('play').textContent = '▶ Play announcement'
+    el('play').className = ''
+    for (const id of ['answers', 'result', 'again', 'reset']) el(id).hidden = true
+    el('tickets').replaceChildren()
+    for (const seat of Math.random() < .5 ? [13, 30] : [30, 13]) {
+      const ticket = document.createElement('button')
+      ticket.innerHTML = '<span>Bus 42</span><small>Seat</small><strong>' + seat + '</strong>'
+      ticket.onclick = () => reveal(seat)
+      el('tickets').append(ticket)
+    }
+    audio.src = clips[target]
+    el('play').focus()
+  }
+
+  el('setup').onsubmit = event => {
+    event.preventDefault()
+    const a = el('a').files[0], b = el('b').files[0]
+    if (a.name === b.name && a.size === b.size && a.lastModified === b.lastModified) {
+      el('feedback').textContent = 'Choose a different recording for each seat.'
+      return
+    }
+    clips = {13: URL.createObjectURL(a), 30: URL.createObjectURL(b)}
+    start()
+  }
+  el('play').onclick = async () => {
+    if (!audio.paused) {
+      audio.pause()
+      el('play').textContent = '▶ Continue'
+      return
+    }
+    el('play').textContent = 'Ⅱ Pause'
+    el('answers').hidden = el('again').hidden = el('reset').hidden = true
+    try {
+      await audio.play()
+    } catch (error) {
+      // A quick pause can interrupt play() before its promise resolves.
+      if (error.name === 'AbortError' || !clips) return
+      setup('Couldn’t play the clip. Choose two playable audio files and try again.')
+    }
+  }
+  audio.onerror = () => {
+    if (clips) setup('Couldn’t read the clip. Try a WAV or MP3 recording.')
+  }
+  audio.onended = () => {
+    el('play').textContent = '▶ Replay'
+    el('play').className = 'quiet'
+    if (answered) {
+      el('again').hidden = el('reset').hidden = false
+    } else {
+      plays++
+      el('title').textContent = 'Which seat did you hear?'
+      el('answers').hidden = false
+    }
+    el('play').focus()
+  }
+  function reveal(choice) {
+    answered = true
+    el('answers').hidden = true
+    el('title').textContent = 'The recording was for seat ' + target
+    el('result').textContent = (choice ? 'You chose seat ' + choice : 'You weren’t sure') +
+      ' after ' + plays + (plays === 1 ? ' play.' : ' plays.')
+    el('result').hidden = el('again').hidden = el('reset').hidden = false
+    el('again').focus()
+  }
+  el('unsure').onclick = () => reveal(null)
+  el('again').onclick = start
+  el('reset').onclick = () => setup()
+</script>
+</html>
