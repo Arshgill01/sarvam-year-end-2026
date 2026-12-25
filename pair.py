@@ -19,10 +19,13 @@ DEFAULT_A = "बस 42, seat 13 पर आइए।"
 DEFAULT_B = "बस 42, seat 30 पर आइए।"
 
 
+PUNCT = ".,!?;:।\"'()[]{}—–-₹$"
+
+
 def tokens(text):
     if not isinstance(text, str):
         raise ValueError("Expected announcement text")
-    return re.findall(r"\w+", text)
+    return [w for t in text.split() if (w := t.strip(PUNCT))]
 
 
 def single_change(text_a, text_b):
