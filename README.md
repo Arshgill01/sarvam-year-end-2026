@@ -2,28 +2,26 @@
 
 **Track:** Stop Procrastinating (*Sarvam Year-End Hackathon 2026*)
 
-Turn a chaotic folder of merged Indian cybercafe scans and sideways regional-language proofs (Hindi, Marathi, Tamil, Kannada, Bengali) into a **strictly named, portal-ready upload `.zip`** of deskewed **`<= 200 KB` PDFs**, formal English translation drafts, and a pre-filled **One-and-Same-Person affidavit** — while automatically holding out expired utility bills before they bounce your application.
+An Indian portal-packet compilation agent that compiles **any pasted portal checklist** into per-slot byte/format/recency constraints, splits merged scans, Vision-crops & deskews regional proofs across **5 Indian languages (`hi`, `mr`, `ta`, `kn`, `bn`) + English**, compresses every file under its exact portal KB cap (`80–200 KB`), and **closes the loop by re-verifying the compressed PDF bytes through Sarvam Document AI** so critical IDs, dates, and Indic names survive compression legibly.
 
-## How Sarvam AI powers the workflow
+## What makes this different from iLovePDF / Smallpdf
 
-1. **Document AI (`POST /doc-ai/v1/job/split` & `/parse`)** — Runs concurrently (`asyncio.gather`) to slice multi-document cybercafe PDFs into individual files, extract text/tables across Indian scripts, and detect `rotation_cw` (`90°`/`180°`/`270°`) for automatic upright deskewing.
-2. **Mayura v1 (`POST /translate`, `mode="formal"`, `numerals_format="international"`)** — Generates clearly labeled *Self-Attestation / Notary-Ready* English draft translation sheets behind regional proofs and normalizes native Indic numerals (`१०/१२/२०२६` → `10/12/2026`, `₹२,३४०/-` → `₹2,340/-`).
-3. **Sarvam Prism (`POST /v2/systemone`, `model="sarvam-prism"`, `0` output tokens)** — Calibrated ~150 ms decision gate evaluating cross-script name gaps (`R. K. KULKARNI` ↔ `राजेश कृष्ण कुलकर्णी` ↔ `राजेश कृ. कुलकर्णी`) and 90-day utility bill recency.
-4. **Sarvam 105B (`POST /v2/chat/completions`)** — Extracts structured document fields and drafts the tailored One-and-Same-Person declaration citing observed names and IDs.
-5. **Deterministic Python (`PyMuPDF` + `Pillow`)** — Splits pages, rotates scans upright, binary-search compresses every output PDF strictly under **`200 KB`**, attaches translation/affidavit/audit sheets, and builds the downloadable `.zip`.
+1. **Paste-any-portal rule compiler (`Sarvam 105B`):** Paste any bank, scholarship, or government upload checklist (or pick a built-in Indian preset with heterogeneous `80–250 KB` per-slot rules) to compile a live, editable contract instead of juggling 10 manual browser tabs.
+2. **Closed-loop OCR-verified compression (`Document AI` + `PyMuPDF`):** Uses Document AI's `bbox_norm` + `rotation_cw` to crop dead desk margins and deskew before compressing, then **feeds the actual compressed output bytes back through Document AI Parse** to verify 100% critical-token survival — automatically escalating to high-contrast adaptive grayscale (`grayscale_adaptive`) if a digit or Indic glyph degrades under a tight `80–100 KB` cap.
+3. **Non-redundant `Sarvam Prism` + `Mayura v1`:** Deterministic Python handles date arithmetic (`>90 days` exclusion), while `Sarvam Prism` (`/v2/systemone`, `0` output tokens) handles the two calibrated semantic decisions Python cannot compute: **dynamic document-to-slot routing** (pausing when uncertain) and **cross-script Indian name equivalence** (`R. K. KULKARNI` ↔ `राजेश कृ. कुलकर्णी` ↔ `ರಾಜೇಶ್ ಕೃ. ಕುಲಕರ್ಣಿ` ↔ `রাজেশ কৃষ্ণ কুলকার্নি`). `Mayura v1` (`formal`, `numerals_format="international"`) runs strictly on non-English proofs to attach *Self-Attestation / Notary-Ready* English draft sheets.
 
 ## Quick start
 
 ```bash
 python3 -m pip install -r requirements.txt
-export SARVAM_API_KEY="your_indus_key"   # optional for inspecting the built-in sample replay; required for live uploads
+export SARVAM_API_KEY="your_indus_key"   # required for live uploads & live Sarvam runs
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
 Open `http://127.0.0.1:8000`:
-- The built-in Education Loan Co-Applicant KYC sample opens immediately (`samples/`: a 3-page merged scan, a 270°-sideways Marathi MSEDCL bill, and an expired Tamil TANGEDCO bill).
-- Click **Run live sample** (when `SARVAM_API_KEY` is exported) or **Add files** to run the full live Sarvam pipeline on your own PDFs/JPEGs/PNGs.
-- Review the highlighted names across all three documents, click **Yes, add affidavit draft to packet**, and download `education_loan_packet_ready.zip` (every PDF verified `<= 200 KB`).
+- Switch between **Education loan**, **State scholarship**, and **Govt exam (`<= 80–120 KB`)** presets, or click the portal title to **paste any custom checklist** and compile it live.
+- Drop your own messy PDFs/photos (or toggle the **5-language sample** / **Run live sample**) and watch real-time SSE agent steps execute.
+- Inspect every document's **Post-Compression OCR Proof** (before/after KB, survived tokens, Vision-cropped scan, Mayura formal English draft, inline slot/KB re-packer), confirm or withhold the **One-and-Same-Person Affidavit**, and download the verified `.zip`.
 
 ## Verification
 
@@ -31,11 +29,3 @@ Open `http://127.0.0.1:8000`:
 python3 -m pytest -v
 python3 tests/check_ui.py
 ```
-
-### Live Sarvam API benchmark (Dec 25, 2026)
-
-Measured on `samples/` against `https://api.sarvam.ai`:
-- **3× concurrent Document AI (`split` 3-page rasterized PDF + `parse` 270°-sideways Marathi bill + `parse` Tamil bill):** `5.81 s` total (`1.0` split/classification confidence; `rotation_cw: 270` detected automatically).
-- **2× concurrent Mayura v1 formal translation:** `1.70 s`.
-- **Batched Sarvam Prism cross-script & recency check:** `151 ms` (`0` output tokens; `0.924`/`0.732` initial-match vs `0.033` unrelated control; `0.880` recent vs `0.039` expired).
-- **Deterministic `< 200 KB` PyMuPDF compression:** `141 ms`.

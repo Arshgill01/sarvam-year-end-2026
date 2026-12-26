@@ -166,24 +166,44 @@ class SarvamClient:
         for doc in res.get("documents") or []:
             for pg in doc.get("pages") or []:
                 blocks = pg.get("blocks") or []
-                clean_lines = [_strip_html_table_to_lines(b.get("text", "")) for b in blocks if b.get("text")]
+                clean_blocks = []
+                clean_lines = []
+                for b in blocks:
+                    raw_t = b.get("text", "")
+                    if not raw_t:
+                        continue
+                    plain_t = _strip_html_table_to_lines(raw_t)
+                    if plain_t:
+                        clean_lines.append(plain_t)
+                    bbox = b.get("bbox_norm")
+                    if isinstance(bbox, list) and len(bbox) == 4:
+                        clean_blocks.append(
+                            {
+                                "block_id": b.get("block_id", ""),
+                                "layout_tag": b.get("layout_tag", ""),
+                                "text": plain_t,
+                                "bbox_norm": [float(v) for v in bbox],
+                            }
+                        )
                 pages_out.append(
                     {
                         "page_num": pg.get("page_num", 1),
                         "rotation_cw": int(pg.get("rotation_cw") or 0),
                         "width": int(pg.get("image_width") or 0),
                         "height": int(pg.get("image_height") or 0),
-                        "plain_text": "\n".join(x for x in clean_lines if x).strip(),
-                        "blocks": blocks,
+                        "plain_text": "\n".join(clean_lines).strip(),
+                        "blocks": clean_blocks,
                     }
                 )
         full_text = "\n\n".join(p["plain_text"] for p in pages_out if p["plain_text"]).strip()
         primary_rotation = pages_out[0]["rotation_cw"] if pages_out else 0
+        primary_blocks = pages_out[0]["blocks"] if pages_out else []
         return {
             "job_id": job_id,
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "rotation_cw": primary_rotation,
             "pages": pages_out,
+            "blocks": primary_blocks,
             "plain_text": full_text,
         }
 
