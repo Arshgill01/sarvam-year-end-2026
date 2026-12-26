@@ -272,56 +272,124 @@
   }
   .desk.drag-over { box-shadow: inset 0 0 0 3px var(--green); }
 
-  /* Mode A: Full-Height Two-Column Physical Desk (Source Scans Left + Real Affidavit Sheet Right) */
+  /* Mode A: Locked Swiss-Grid Two-Column Desk (Synchronized Viewer Left + Equal-Height Affidavit Right) */
   .compare-stage {
     width: 100%;
-    max-width: 1140px;
+    max-width: 1120px;
     margin: auto 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(390px, 0.88fr);
-    gap: 28px;
-    align-items: center;
+    grid-template-columns: minmax(0, 1.18fr) minmax(400px, 0.82fr);
+    gap: 24px;
+    align-items: stretch;
   }
-  .evidence-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 16px;
-    align-items: start;
-  }
-  .raw-doc {
+  .viewer-col {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    text-align: left;
+    gap: 12px;
     min-width: 0;
   }
-  .raw-doc.is-wide {
-    grid-column: 1 / -1;
-    width: 72%;
-    justify-self: center;
-  }
-  .raw-doc:hover { background: none; }
-  .raw-paper {
+  .viewer-stage {
+    flex: 1;
+    min-height: 430px;
+    background: #dcd9d0;
+    border-radius: 4px;
+    padding: 24px 24px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
-    width: 100%;
+  }
+  .viewer-sheet {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
     background: var(--paper);
     border-radius: 2px;
-    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.22), 0 10px 24px -8px rgba(20, 26, 23, 0.22);
+    box-shadow: 0 2px 6px rgba(20, 26, 23, 0.2), 0 16px 34px -12px rgba(20, 26, 23, 0.26);
+    cursor: pointer;
     overflow: hidden;
-    transition: transform 150ms ease, box-shadow 150ms ease;
   }
-  .raw-doc:hover .raw-paper {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgba(20, 26, 23, 0.22), 0 16px 32px -10px rgba(20, 26, 23, 0.28);
-  }
-  .raw-paper img {
-    width: 100%;
-    height: auto;
+  .viewer-sheet img {
     display: block;
+    max-width: 100%;
+    max-height: 410px;
+    width: auto;
+    height: auto;
+    background: #fff;
+  }
+  .viewer-inspect {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    padding: 3px 8px;
+    font: 550 12px var(--sans);
+    color: var(--ink-2);
+    border-radius: 5px;
+  }
+  .viewer-inspect:hover { color: var(--green); background: rgba(255, 254, 251, 0.72); }
+
+  .filmstrip {
+    display: grid;
+    gap: 10px;
+  }
+  .film-tab {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 9px;
+    background: var(--paper);
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    text-align: left;
+  }
+  .film-tab:hover { background: #fff; border-color: var(--line-strong); }
+  .film-tab.active { border-color: var(--green); background: #fff; }
+  .film-thumb {
+    position: relative;
+    width: 42px;
+    height: 36px;
+    flex: none;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .film-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .film-meta {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .film-name {
+    font: 600 12.5px/1.25 var(--dev);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .film-name mark {
+    color: var(--ink);
+    background: linear-gradient(178deg, transparent 8%, #ffe184 9% 92%, transparent 93%);
+    padding: 0 3px;
+  }
+  .film-doc {
+    font: 500 11px var(--mono);
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .bbox-hl {
     position: absolute;
@@ -330,26 +398,14 @@
     border-radius: 2px;
     pointer-events: none;
   }
-  .raw-cap {
-    display: flex;
-    align-items: baseline;
-    justify-content: flex-start;
-    padding: 0 2px;
-  }
-  .raw-cap mark {
-    color: var(--ink);
-    background: linear-gradient(178deg, transparent 8%, #ffe184 9% 92%, transparent 93%);
-    padding: 1px 6px;
-    font: 650 14px var(--dev);
-  }
 
-  /* Physical A4-Proportioned Legal Affidavit Sheet (Real Output Artifact) */
+  /* Physical A4-Proportioned Legal Affidavit Sheet (Locked to Viewer Top & Bottom Edges) */
   .affidavit-paper {
     width: 100%;
     background: var(--paper);
     border-radius: 2px;
     box-shadow: 0 1px 3px rgba(20, 26, 23, 0.2), 0 18px 40px -14px rgba(20, 26, 23, 0.24);
-    padding: 30px 32px 24px;
+    padding: 28px 30px 24px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -370,11 +426,14 @@
     text-align: left;
     font: 600 11px var(--mono);
     color: var(--ink-3);
-    padding: 0 8px 7px 0;
+    padding: 0 8px 7px 6px;
     border-bottom: 1px solid var(--line);
   }
+  .aff-table tbody tr { cursor: pointer; transition: background-color 110ms ease; }
+  .aff-table tbody tr:hover { background: #f6f5f0; }
+  .aff-table tbody tr.active-row { background: #edf4f1; }
   .aff-table td {
-    padding: 8px 8px 8px 0;
+    padding: 9px 8px 9px 6px;
     border-bottom: 1px solid #efede7;
     vertical-align: baseline;
     color: var(--ink);
@@ -412,7 +471,7 @@
     justify-content: space-between;
   }
   .aff-bar {
-    margin-top: 4px;
+    margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid var(--line);
     display: flex;
@@ -652,34 +711,24 @@
       align-items: stretch;
       gap: 12px;
     }
-    .evidence-grid {
-      display: flex;
+    .viewer-stage { display: none; }
+    .filmstrip {
+      display: flex !important;
       flex-direction: column;
       gap: 7px;
     }
-    .raw-doc, .raw-doc.is-wide {
-      width: 100%;
-      flex-direction: row;
-      align-items: center;
+    .film-tab {
+      padding: 7px 9px;
+      border-color: transparent !important;
       gap: 12px;
-      padding: 6px 8px;
-      background: var(--paper);
-      border-radius: 4px;
-      box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
     }
-    .raw-paper {
-      width: 64px;
-      flex: none;
-      box-shadow: none;
-      border: 1px solid var(--line);
-    }
-    .raw-cap { flex: 1; padding: 0; }
-    .raw-cap mark { font-size: 14px; }
-    .raw-doc::after {
+    .film-thumb { width: 62px; height: 42px; }
+    .film-name { font-size: 14px; }
+    .film-tab::after {
       content: "›";
       font-size: 18px;
       color: var(--ink-3);
-      padding-right: 4px;
+      padding-right: 2px;
     }
     .affidavit-paper {
       flex: 1;
@@ -773,6 +822,7 @@ const state = {
   bundle: 'default',
   liveConfigured: false,
   selected: 'affidavit', // 'affidavit' | doc.id | exc.id
+  compareDocId: null, // active scan focused in synchronized desktop viewer
   sheetMode: 'compressed', // 'compressed' | 'raw' | 'draft'
   showTokens: true,
 };
@@ -1092,32 +1142,38 @@ function renderDesk() {
   const desk = $('desk');
   if (!s) { desk.innerHTML = ''; return; }
 
-  // 1. Full-Height Physical Desk: Source Scans (Left) + Real Affidavit Paper Sheet (Right)
+  // 1. Locked Two-Column Desk: Synchronized Large Viewer + Flush Filmstrip (Left) | Equal-Height Affidavit Sheet (Right)
   if (state.selected === 'affidavit') {
     const idDocs = s.documents.filter((d) => d.check_identity && d.holder_name);
-    const rawScans = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 3);
-    // Keep landscape cards paired on Row 1 and taller certificate centered below when 3 docs exist
-    const scans = rawScans.length === 3 ? [rawScans[0], rawScans[2], rawScans[1]] : rawScans;
+    const scans = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 3);
+    const activeScan = scans.find((d) => d.id === state.compareDocId) || scans[0];
+    state.compareDocId = activeScan ? activeScan.id : null;
 
-    const rawCards = scans.map((d, idx) => {
-      const bb = d.name_bbox_norm ? `<div class="bbox-hl" style="${bboxStyle(d.name_bbox_norm)}"></div>` : '';
-      const wideCls = scans.length === 3 && idx === 2 ? 'is-wide' : '';
+    const activeBb = activeScan?.name_bbox_norm
+      ? `<div class="bbox-hl" style="${bboxStyle(activeScan.name_bbox_norm)}"></div>`
+      : '';
+
+    const filmTabs = scans.map((d) => {
+      const isAct = activeScan && d.id === activeScan.id;
       return `
-        <button type="button" class="raw-doc ${wideCls}" data-open-doc="${esc(d.id)}" aria-label="Inspect ${esc(d.slot_label)}">
-          <div class="raw-paper">
-            <img src="${d.preview_data_url}" alt="${esc(d.slot_label)}">
-            ${bb}
-          </div>
-          <div class="raw-cap"><mark>${esc(d.holder_name)}</mark></div>
+        <button type="button" class="film-tab ${isAct ? 'active' : ''}" data-focus-scan="${esc(d.id)}" aria-label="View ${esc(d.slot_label)}">
+          <span class="film-thumb"><img src="${d.preview_data_url}" alt=""></span>
+          <span class="film-meta">
+            <span class="film-name"><mark>${esc(d.holder_name)}</mark></span>
+            <span class="film-doc">${esc(shortName(d))}</span>
+          </span>
         </button>`;
     }).join('');
 
-    const tableRows = scans.map((d) => `
-      <tr>
-        <td>${esc(shortName(d))}</td>
-        <td class="mono">${esc(d.id_number || '—')}</td>
-        <td><mark>${esc(d.holder_name)}</mark></td>
-      </tr>`).join('');
+    const tableRows = scans.map((d) => {
+      const isAct = activeScan && d.id === activeScan.id;
+      return `
+        <tr class="${isAct ? 'active-row' : ''}" data-focus-scan="${esc(d.id)}">
+          <td>${esc(shortName(d))}</td>
+          <td class="mono">${esc(d.id_number || '—')}</td>
+          <td><mark>${esc(d.holder_name)}</mark></td>
+        </tr>`;
+    }).join('');
 
     const qCount = scans.length === 3 ? 'three' : scans.length;
     let barHtml = '';
@@ -1149,7 +1205,17 @@ function renderDesk() {
 
     desk.innerHTML = `
       <div class="compare-stage">
-        <div class="evidence-grid">${rawCards}</div>
+        <div class="viewer-col">
+          ${activeScan ? `
+          <div class="viewer-stage">
+            <div class="viewer-sheet" data-open-doc="${esc(activeScan.id)}" role="button" tabindex="0" aria-label="Open full ${esc(activeScan.slot_label)}">
+              <img src="${activeScan.preview_data_url}" alt="${esc(activeScan.slot_label)}">
+              ${activeBb}
+            </div>
+            <button type="button" class="viewer-inspect" data-open-doc="${esc(activeScan.id)}">Inspect &amp; repack ↗</button>
+          </div>` : ''}
+          <div class="filmstrip" style="grid-template-columns:repeat(${scans.length}, minmax(0, 1fr));">${filmTabs}</div>
+        </div>
         <article class="affidavit-paper">
           <h1 class="aff-title">One-and-Same-Person Affidavit</h1>
           <table class="aff-table">
@@ -1165,6 +1231,19 @@ function renderDesk() {
         </article>
       </div>`;
 
+    desk.querySelectorAll('[data-focus-scan]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.focusScan;
+        if (window.matchMedia('(max-width: 860px)').matches) {
+          state.selected = id;
+          state.sheetMode = 'compressed';
+          render();
+          return;
+        }
+        state.compareDocId = id;
+        renderDesk();
+      });
+    });
     desk.querySelectorAll('[data-open-doc]').forEach((el) => {
       el.addEventListener('click', () => {
         state.selected = el.dataset.openDoc;

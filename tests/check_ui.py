@@ -56,8 +56,10 @@ def main() -> None:
             # Frame 1: Initial raw physical scans + declaration sheet
             page.screenshot(path=str(CAP_DIR / "v3_wide_01_review.png"))
 
-            # Click directly on the Marathi electricity bill on the desk -> enlarged scan retains highlight + context bar
-            page.click('[data-open-doc="doc_4"]')
+            # Switch synchronized viewer to Marathi electricity bill via filmstrip, then open full repack inspection
+            page.click('.film-tab[data-focus-scan="doc_4"]')
+            page.wait_for_selector('.viewer-sheet[data-open-doc="doc_4"] .bbox-hl')
+            page.click('.viewer-inspect[data-open-doc="doc_4"]')
             page.wait_for_selector(".sheet-frame img")
             page.wait_for_selector(".sheet-frame .bbox-hl")
             page.wait_for_selector(".token-line")
