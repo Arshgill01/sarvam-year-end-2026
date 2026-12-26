@@ -30,6 +30,19 @@ def test_deskew_rotation_cw_restores_portrait_orientation():
     assert pdf_engine.deskew_pil_image(im_portrait, rotation_cw=180).size == (400, 600)
 
 
+def test_fine_deskew_straightens_tilted_marathi_scan_and_preserves_straight_image():
+    marathi = Image.open(SAMPLES / "marathi_bill_sideways.jpg")
+    upright = pdf_engine.deskew_pil_image(marathi, rotation_cw=270)
+    cropped = pdf_engine._apply_crop_norm(upright, (0.04, 0.03, 0.95, 0.43))
+    straight, angle = pdf_engine.fine_deskew_image(cropped)
+    assert straight.size == cropped.size
+    assert abs(angle) >= 1.0  # detects the ~2° handheld camera tilt
+
+    # Re-running fine_deskew_image on the straightened scan should report ~0°
+    _, residual = pdf_engine.fine_deskew_image(straight)
+    assert abs(residual) <= 0.4
+
+
 def test_vision_crop_and_bbox_remapping():
     blocks = [
         {"block_id": "b1", "text": "Header", "bbox_norm": [0.10, 0.05, 0.90, 0.15]},

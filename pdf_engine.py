@@ -120,17 +120,93 @@ def _apply_crop_norm(im: Image.Image, crop_norm: tuple[float, float, float, floa
     return im.crop(box)
 
 
+def fine_deskew_image(img: Image.Image, max_angle: float = 6.0) -> tuple[Image.Image, float]:
+    """Straighten mild handheld camera skew (±max_angle°) via pure-Pillow horizontal projection sharpness."""
+    rgb = img.convert("RGB")
+    w, h = rgb.size
+    if w < 120 or h < 120:
+        return rgb, 0.0
+
+    # Downsample to ~300px wide for sub-25ms projection scan
+    sw = min(300, w)
+    sh = max(60, int(h * sw / w))
+    gray = rgb.resize((sw, sh), Image.Resampling.BILINEAR).convert("L")
+    ink = gray.point(lambda p: 1 if p < 185 else 0, mode="L")
+    raw_ink = ink.tobytes()
+    ink_total = sum(raw_ink)
+    if ink_total < (sw * sh) * 0.008 or ink_total > (sw * sh) * 0.65:
+        return rgb, 0.0
+
+    def _score(angle: float) -> int:
+        rot = ink if angle == 0.0 else ink.rotate(angle, resample=Image.Resampling.NEAREST, expand=False, fillcolor=0)
+        buf = rot.tobytes()
+        # Sum of squared row-to-row ink gradients peaks sharply when ruled lines & text baselines are horizontal
+        prev = sum(buf[0:sw])
+        acc = 0
+        for row in range(1, sh):
+            off = row * sw
+            cur = sum(buf[off : off + sw])
+            d = cur - prev
+            acc += d * d
+            prev = cur
+        return acc
+
+    zero_score = _score(0.0)
+    best_angle = 0.0
+    best_score = zero_score
+
+    # Coarse scan (-max_angle..+max_angle step 0.5°), then refine ±0.4° step 0.2°
+    steps = int(round(max_angle * 2))
+    for k in range(-steps, steps + 1):
+        if k == 0:
+            continue
+        ang = k * 0.5
+        sc = _score(ang)
+        if sc > best_score:
+            best_score = sc
+            best_angle = ang
+
+    if best_angle != 0.0:
+        for delta in (-0.4, -0.2, 0.2, 0.4):
+            ang = round(best_angle + delta, 2)
+            if abs(ang) > max_angle:
+                continue
+            sc = _score(ang)
+            if sc > best_score:
+                best_score = sc
+                best_angle = ang
+
+    if abs(best_angle) < 0.4 or best_score < zero_score * 1.06:
+        return rgb, 0.0
+
+    # Sample four inset corners to match paper background seamlessly
+    pad_x, pad_y = max(2, w // 40), max(2, h // 40)
+    corners = [
+        rgb.getpixel((pad_x, pad_y)),
+        rgb.getpixel((w - 1 - pad_x, pad_y)),
+        rgb.getpixel((pad_x, h - 1 - pad_y)),
+        rgb.getpixel((w - 1 - pad_x, h - 1 - pad_y)),
+    ]
+    bg = tuple(sorted(c[ch] for c in corners)[2] for ch in range(3))
+    straight = rgb.rotate(best_angle, resample=Image.Resampling.BICUBIC, expand=False, fillcolor=bg)
+    return straight, best_angle
+
+
 def render_page_images(
     source_bytes: bytes,
     is_pdf: bool,
     rotation_cw: int = 0,
     dpi: int = 160,
     crop_norm: tuple[float, float, float, float] | None = None,
+    auto_straighten: bool = True,
 ) -> list[Image.Image]:
-    """Rasterize PDF pages or load an image file, deskew via Vision rotation_cw, and optionally Vision-crop."""
+    """Rasterize PDF pages or load an image file, deskew via Vision rotation_cw + fine skew, and optionally Vision-crop."""
     if not is_pdf:
         im = deskew_pil_image(Image.open(io.BytesIO(source_bytes)), rotation_cw)
-        return [_apply_crop_norm(im, crop_norm)]
+        im = _apply_crop_norm(im, crop_norm)
+        if auto_straighten:
+            im, _ = fine_deskew_image(im)
+        return [im]
     images: list[Image.Image] = []
     with fitz.open(stream=source_bytes, filetype="pdf") as doc:
         for i, page in enumerate(doc):
@@ -140,6 +216,8 @@ def render_page_images(
                 im = deskew_pil_image(im, rotation_cw)
             if i == 0 and crop_norm:
                 im = _apply_crop_norm(im, crop_norm)
+            if auto_straighten:
+                im, _ = fine_deskew_image(im)
             images.append(im)
     return images
 
@@ -150,9 +228,17 @@ def render_preview_jpeg(
     rotation_cw: int = 0,
     crop_norm: tuple[float, float, float, float] | None = None,
     max_width: int = 920,
+    auto_straighten: bool = True,
 ) -> bytes:
     """Return a clean JPEG preview of page 1 (cropped cleanly via Vision bbox_norm when available)."""
-    imgs = render_page_images(source_bytes, is_pdf=is_pdf, rotation_cw=rotation_cw, dpi=160, crop_norm=crop_norm)
+    imgs = render_page_images(
+        source_bytes,
+        is_pdf=is_pdf,
+        rotation_cw=rotation_cw,
+        dpi=160,
+        crop_norm=crop_norm,
+        auto_straighten=auto_straighten,
+    )
     im = imgs[0].convert("RGB")
     if im.width > max_width:
         h = int(im.height * max_width / im.width)

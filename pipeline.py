@@ -799,7 +799,7 @@ async def run_live_pipeline(
                 else pdf_engine.render_pdf_first_page_jpeg(out_bytes, dpi=135)
             )
             raw_preview = (
-                pdf_engine.render_preview_jpeg(rec["bytes"], rec["is_pdf"], rotation_cw=0, max_width=400)
+                pdf_engine.render_preview_jpeg(rec["bytes"], rec["is_pdf"], rotation_cw=0, max_width=400, auto_straighten=False)
                 if rec["rotation_cw"] % 360
                 else None
             )
@@ -1194,7 +1194,7 @@ def run_recorded_sample_pipeline(
         )
         comp_prev = pdf_engine.render_pdf_first_page_jpeg(out_bytes, dpi=135)
         raw_prev = (
-            pdf_engine.render_preview_jpeg(item["bytes"], item["is_pdf"], rotation_cw=0, max_width=400)
+            pdf_engine.render_preview_jpeg(item["bytes"], item["is_pdf"], rotation_cw=0, max_width=400, auto_straighten=False)
             if item["rotation_cw"] % 360
             else None
         )

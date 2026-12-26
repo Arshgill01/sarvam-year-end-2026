@@ -247,38 +247,62 @@
   .dot.err { background: var(--rust); }
 
   .rail-rule { height: 1px; background: var(--line); margin: 8px 6px; flex-shrink: 0; }
+  .rail-drop {
+    margin-top: auto;
+    width: 100%;
+    padding: 13px 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 7px;
+    font: 500 12.5px var(--sans);
+    color: var(--ink-2);
+    justify-content: center;
+  }
+  .rail-drop:hover { border-color: var(--green); color: var(--green); background: rgba(11, 92, 73, 0.05); }
 
   /* Main Full-Bleed Paper Desk */
   .desk {
     position: relative;
     background: var(--desk);
     overflow-y: auto;
-    padding: 28px 36px 32px;
+    padding: 24px 32px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
   }
   .desk.drag-over { box-shadow: inset 0 0 0 3px var(--green); }
 
-  /* Mode A: Affidavit Review — 3 Raw Physical Scans + 1 Clean Declaration Sheet */
-  .raw-strip {
+  /* Mode A: Full-Height Two-Column Physical Desk (Source Scans Left + Real Affidavit Sheet Right) */
+  .compare-stage {
     width: 100%;
-    max-width: 1040px;
+    max-width: 1140px;
+    margin: auto 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 22px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1.12fr) minmax(390px, 0.88fr);
+    gap: 28px;
+    align-items: center;
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+    align-items: start;
   }
   .raw-doc {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     cursor: pointer;
     background: none;
     border: none;
     padding: 0;
     text-align: left;
+    min-width: 0;
+  }
+  .raw-doc.is-wide {
+    grid-column: 1 / -1;
+    width: 72%;
+    justify-self: center;
   }
   .raw-doc:hover { background: none; }
   .raw-paper {
@@ -316,40 +340,99 @@
     color: var(--ink);
     background: linear-gradient(178deg, transparent 8%, #ffe184 9% 92%, transparent 93%);
     padding: 1px 6px;
-    font: 650 14.5px var(--dev);
+    font: 650 14px var(--dev);
   }
 
-  /* Flat Archival Declaration Band on the Desk (No Floating Modal Card / No Divided Footer) */
-  .affidavit-sheet {
+  /* Physical A4-Proportioned Legal Affidavit Sheet (Real Output Artifact) */
+  .affidavit-paper {
     width: 100%;
-    max-width: 780px;
-    border-top: 1px solid var(--line-strong);
-    padding: 20px 2px 4px;
+    background: var(--paper);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(20, 26, 23, 0.2), 0 18px 40px -14px rgba(20, 26, 23, 0.24);
+    padding: 30px 32px 24px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
   }
-  .aff-question {
-    font: 400 24px/1.2 var(--serif);
-    letter-spacing: -0.4px;
+  .aff-title {
+    font: 400 22px/1.2 var(--serif);
+    letter-spacing: -0.35px;
     margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .aff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .aff-table th {
+    text-align: left;
+    font: 600 11px var(--mono);
+    color: var(--ink-3);
+    padding: 0 8px 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .aff-table td {
+    padding: 8px 8px 8px 0;
+    border-bottom: 1px solid #efede7;
+    vertical-align: baseline;
+    color: var(--ink);
+  }
+  .aff-table td.mono {
+    font: 500 12px var(--mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .aff-table mark {
+    color: var(--ink);
+    background: linear-gradient(178deg, transparent 8%, #ffe184 9% 92%, transparent 93%);
+    padding: 0 4px;
+    font: 600 13.5px var(--dev);
   }
   .aff-quote {
     margin: 0;
-    font: 17px/1.6 var(--serif);
-    color: #2c3531;
-    padding-left: 16px;
+    font: 15.5px/1.62 var(--serif);
+    color: #26302c;
+    padding-left: 14px;
     border-left: 2.5px solid var(--green);
+  }
+  .aff-sig {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 20px;
+    padding-top: 18px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .aff-sig-line {
+    border-top: 1px dashed var(--line-strong);
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .aff-bar {
+    margin-top: 4px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .aff-prompt {
+    font: 600 14.5px/1.3 var(--sans);
+    color: var(--ink);
+    margin: 0;
   }
   .aff-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 10px;
-    padding-top: 4px;
     flex-wrap: wrap;
   }
   .aff-note {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--ink-3);
     margin-right: auto;
   }
@@ -522,16 +605,17 @@
   .trace-list li { display: flex; gap: 8px; align-items: baseline; }
   .trace-list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: none; margin-top: 6px; }
 
-  /* Mobile (390px): Single Top Bar + Compact All-Visible Tabs + Legible Snap Scans */
+  /* Mobile (390px): Full-Height Stack + Real Affidavit Sheet + Thumb-Zone Action Bar */
   @media (max-width: 860px) {
+    html, body { height: auto; min-height: 100dvh; }
     body { overflow: auto; }
-    header { padding: 0 10px; gap: 5px; height: 48px; }
+    header { padding: 0 10px; gap: 5px; height: 48px; position: sticky; top: 0; }
     header button, header a { white-space: nowrap; font-size: 12px; padding: 5px 8px; }
     .portal-trigger { padding: 4px 5px; min-width: 0; }
-    .brand, .slash, #runLiveBtn, .desktop-only { display: none; }
+    .brand, .slash, #runLiveBtn, .desktop-only, .rail-drop { display: none; }
     .trace-tag { font-size: 10.5px; margin-left: 0; white-space: nowrap; }
     .popover { left: 10px; }
-    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .shell { flex: 1; display: flex; flex-direction: column; }
     .rail {
       flex-direction: row;
       border-right: none;
@@ -540,6 +624,7 @@
       gap: 4px;
       overflow-x: auto;
       overflow-y: hidden;
+      flex: none;
     }
     .rail-item {
       width: auto;
@@ -552,13 +637,27 @@
     .rail-item.rail-affidavit { order: -1; }
     .r-thumb, .r-icon-thumb, .r-sub, .rail-rule { display: none; }
     .r-name { font-size: 12px; }
-    .desk { padding: 14px 12px 24px; gap: 16px; overflow: visible; align-items: stretch; }
-    .raw-strip {
+    .desk {
+      flex: 1;
+      padding: 12px 12px 0;
+      gap: 12px;
+      overflow: visible;
+      align-items: stretch;
+    }
+    .compare-stage {
+      flex: 1;
+      margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: stretch;
+      gap: 12px;
     }
-    .raw-doc {
+    .evidence-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .raw-doc, .raw-doc.is-wide {
       width: 100%;
       flex-direction: row;
       align-items: center;
@@ -569,12 +668,11 @@
       box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
     }
     .raw-paper {
-      width: 68px;
+      width: 64px;
       flex: none;
       box-shadow: none;
       border: 1px solid var(--line);
     }
-    .raw-paper img { width: 100%; height: auto; }
     .raw-cap { flex: 1; padding: 0; }
     .raw-cap mark { font-size: 14px; }
     .raw-doc::after {
@@ -583,11 +681,31 @@
       color: var(--ink-3);
       padding-right: 4px;
     }
-    .affidavit-sheet { padding: 16px 2px 4px; gap: 12px; }
-    .aff-question { font-size: 20px; }
-    .aff-quote { font-size: 14.5px; }
-    .aff-actions { gap: 8px; }
-    .aff-note { width: 100%; order: 3; }
+    .affidavit-paper {
+      flex: 1;
+      padding: 18px 16px 0;
+      gap: 14px;
+      box-shadow: 0 1px 3px rgba(20, 26, 23, 0.16);
+    }
+    .aff-title { font-size: 18px; padding-bottom: 9px; }
+    .aff-table { font-size: 12px; }
+    .aff-table td.mono { font-size: 11px; }
+    .aff-table mark { font-size: 12.5px; }
+    .aff-quote { font-size: 14px; }
+    .aff-sig { padding-top: 10px; gap: 12px; }
+    .aff-bar {
+      position: sticky;
+      bottom: 0;
+      margin: auto -16px 0;
+      padding: 12px 16px 14px;
+      background: var(--chrome);
+      border-top: 1px solid var(--line);
+      gap: 9px;
+    }
+    .aff-prompt { font-size: 13.5px; }
+    .aff-actions { justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
+    .aff-actions button, .aff-actions a { white-space: nowrap; font-size: 12.5px; padding: 7px 10px; }
+    .aff-actions .btn-primary { flex: 1; justify-content: center; }
     .draft-paper { padding: 20px 18px; }
   }
 </style>
@@ -950,7 +1068,14 @@ function renderRail() {
       </button>
     `).join('')}` : '';
 
-  rail.innerHTML = `${docRows}${affRow}${excRows}`;
+  rail.innerHTML = `
+    ${docRows}
+    ${affRow}
+    ${excRows}
+    <button type="button" id="railDropBtn" class="rail-drop">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 16V6m0 0-4 4m4-4 4 4M4 19h16"/></svg>
+      Drop PDFs or photos
+    </button>`;
 
   rail.querySelectorAll('.rail-item').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -959,6 +1084,7 @@ function renderRail() {
       render();
     });
   });
+  $('railDropBtn')?.addEventListener('click', () => $('fileInput').click());
 }
 
 function renderDesk() {
@@ -966,15 +1092,18 @@ function renderDesk() {
   const desk = $('desk');
   if (!s) { desk.innerHTML = ''; return; }
 
-  // 1. Affidavit Review Sheet (3 Raw Physical Scans + 1 Clean Declaration Sheet)
+  // 1. Full-Height Physical Desk: Source Scans (Left) + Real Affidavit Paper Sheet (Right)
   if (state.selected === 'affidavit') {
     const idDocs = s.documents.filter((d) => d.check_identity && d.holder_name);
-    const scans = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 3);
+    const rawScans = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 3);
+    // Keep landscape cards paired on Row 1 and taller certificate centered below when 3 docs exist
+    const scans = rawScans.length === 3 ? [rawScans[0], rawScans[2], rawScans[1]] : rawScans;
 
-    const rawCards = scans.map((d) => {
+    const rawCards = scans.map((d, idx) => {
       const bb = d.name_bbox_norm ? `<div class="bbox-hl" style="${bboxStyle(d.name_bbox_norm)}"></div>` : '';
+      const wideCls = scans.length === 3 && idx === 2 ? 'is-wide' : '';
       return `
-        <button type="button" class="raw-doc" data-open-doc="${esc(d.id)}" aria-label="Inspect ${esc(d.slot_label)}">
+        <button type="button" class="raw-doc ${wideCls}" data-open-doc="${esc(d.id)}" aria-label="Inspect ${esc(d.slot_label)}">
           <div class="raw-paper">
             <img src="${d.preview_data_url}" alt="${esc(d.slot_label)}">
             ${bb}
@@ -983,38 +1112,58 @@ function renderDesk() {
         </button>`;
     }).join('');
 
+    const tableRows = scans.map((d) => `
+      <tr>
+        <td>${esc(shortName(d))}</td>
+        <td class="mono">${esc(d.id_number || '—')}</td>
+        <td><mark>${esc(d.holder_name)}</mark></td>
+      </tr>`).join('');
+
     const qCount = scans.length === 3 ? 'three' : scans.length;
-    let heading = `Do these ${qCount} names refer to one person?`;
-    let actions = '';
+    let barHtml = '';
     if (s.affidavit_decision === 'pending') {
-      actions = `
-        <span class="aff-note">Draft · sign before upload</span>
-        <button id="differentPeopleBtn" class="btn-quiet" type="button">Different people</button>
-        <button id="confirmAffidavitBtn" class="btn-primary" type="button">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
-          Same person — add draft
-        </button>`;
+      barHtml = `
+        <p class="aff-prompt">Do these ${qCount} names refer to one person?</p>
+        <div class="aff-actions">
+          <button id="differentPeopleBtn" class="btn-quiet" type="button">Different people</button>
+          <button id="confirmAffidavitBtn" class="btn-primary" type="button">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+            Same person — add draft
+          </button>
+        </div>`;
     } else if (s.affidavit_decision === 'include') {
-      heading = 'One-and-Same-Person Affidavit';
-      actions = `
-        <span class="aff-note">Sign before upload</span>
-        <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/99_One_and_Same_Person_Affidavit_Draft.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
-        <button id="reopenReviewBtn" class="btn-quiet" type="button">Remove</button>`;
+      barHtml = `
+        <div class="aff-actions">
+          <span class="aff-note">Sign before upload</span>
+          <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/99_One_and_Same_Person_Affidavit_Draft.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+          <button id="reopenReviewBtn" class="btn-quiet" type="button">Remove</button>
+        </div>`;
     } else {
-      heading = 'Affidavit withheld';
-      actions = `
-        <span class="aff-note">Names marked as different people</span>
-        <button id="undoDifferentBtn" class="btn-quiet" type="button">Same person</button>
-        <button id="replaceFilesBtn" class="btn-outline" type="button">Upload matching files</button>`;
+      barHtml = `
+        <div class="aff-actions">
+          <span class="aff-note">Withheld · marked as different people</span>
+          <button id="undoDifferentBtn" class="btn-quiet" type="button">Same person</button>
+          <button id="replaceFilesBtn" class="btn-outline" type="button">Upload matching files</button>
+        </div>`;
     }
 
     desk.innerHTML = `
-      <div class="raw-strip">${rawCards}</div>
-      <section class="affidavit-sheet">
-        <h1 class="aff-question">${heading}</h1>
-        <p class="aff-quote">“${esc(s.affidavit_statement)}”</p>
-        <div class="aff-actions">${actions}</div>
-      </section>`;
+      <div class="compare-stage">
+        <div class="evidence-grid">${rawCards}</div>
+        <article class="affidavit-paper">
+          <h1 class="aff-title">One-and-Same-Person Affidavit</h1>
+          <table class="aff-table">
+            <thead><tr><th>Document</th><th>Ref / ID</th><th>Name on record</th></tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+          <p class="aff-quote">“${esc(s.affidavit_statement)}”</p>
+          <div class="aff-sig">
+            <div class="aff-sig-line"><span>Signature of declarant</span></div>
+            <div class="aff-sig-line"><span>Date</span></div>
+          </div>
+          <div class="aff-bar">${barHtml}</div>
+        </article>
+      </div>`;
 
     desk.querySelectorAll('[data-open-doc]').forEach((el) => {
       el.addEventListener('click', () => {

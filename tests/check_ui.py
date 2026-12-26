@@ -80,7 +80,7 @@ def main() -> None:
             # Return via inline back button to Affidavit, confirm -> download real ZIP via single header CTA
             page.click("[data-back-affidavit]")
             page.click("#confirmAffidavitBtn")
-            page.wait_for_selector("text=One-and-Same-Person Affidavit", timeout=5000)
+            page.wait_for_selector("#reopenReviewBtn", timeout=5000)
             page.screenshot(path=str(CAP_DIR / "v3_wide_03_confirmed.png"))
 
             href = page.get_attribute("#headerZipBtn", "href")
