@@ -259,45 +259,45 @@
   }
   .rail-drop:hover { border-color: var(--green); color: var(--green); background: rgba(11, 92, 73, 0.05); }
 
-  /* Main Full-Bleed Paper Desk */
+  /* Main Full-Bleed Docked Studio Canvas (Zero Floating Islands / Zero Dead Top-Bottom Bands) */
   .desk {
     position: relative;
     background: var(--desk);
-    overflow-y: auto;
-    padding: 24px 32px;
+    overflow: hidden;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 20px;
+    min-height: 0;
+    height: 100%;
   }
   .desk.drag-over { box-shadow: inset 0 0 0 3px var(--green); }
 
-  /* Mode A: Locked Swiss-Grid Two-Column Desk (Synchronized Viewer Left + Equal-Height Affidavit Right) */
+  /* Mode A: Edge-to-Edge Docked 2-Pane Desk (Full-Height Canvas + Bottom Filmstrip | Full-Height Paper Affidavit) */
   .compare-stage {
+    flex: 1;
     width: 100%;
-    max-width: 1120px;
-    margin: auto 0;
+    height: 100%;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(400px, 0.82fr);
-    gap: 24px;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) 468px;
   }
   .viewer-col {
     display: flex;
     flex-direction: column;
-    gap: 12px;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
   }
   .viewer-stage {
     flex: 1;
-    min-height: 430px;
-    background: #dcd9d0;
-    border-radius: 4px;
-    padding: 24px 24px 36px;
+    min-height: 0;
+    background: var(--desk);
+    padding: 28px 36px 40px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    overflow: auto;
   }
   .viewer-sheet {
     position: relative;
@@ -305,41 +305,44 @@
     max-width: 100%;
     background: var(--paper);
     border-radius: 2px;
-    box-shadow: 0 2px 6px rgba(20, 26, 23, 0.2), 0 16px 34px -12px rgba(20, 26, 23, 0.26);
+    box-shadow: 0 2px 6px rgba(20, 26, 23, 0.2), 0 18px 40px -14px rgba(20, 26, 23, 0.28);
     cursor: pointer;
     overflow: hidden;
   }
   .viewer-sheet img {
     display: block;
     max-width: 100%;
-    max-height: 410px;
+    max-height: calc(100vh - 200px);
     width: auto;
     height: auto;
     background: #fff;
   }
   .viewer-inspect {
     position: absolute;
-    right: 12px;
-    bottom: 8px;
-    padding: 3px 8px;
+    right: 16px;
+    bottom: 10px;
+    padding: 4px 9px;
     font: 550 12px var(--sans);
     color: var(--ink-2);
     border-radius: 5px;
   }
-  .viewer-inspect:hover { color: var(--green); background: rgba(255, 254, 251, 0.72); }
+  .viewer-inspect:hover { color: var(--green); background: rgba(255, 254, 251, 0.78); }
 
   .filmstrip {
+    background: var(--chrome);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px;
     display: grid;
     gap: 10px;
+    flex-shrink: 0;
   }
   .film-tab {
     width: 100%;
     min-width: 0;
     padding: 8px 9px;
     background: var(--paper);
-    border: 1.5px solid transparent;
-    border-radius: 4px;
-    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
+    border: 1.5px solid var(--line);
+    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -347,7 +350,7 @@
     text-align: left;
   }
   .film-tab:hover { background: #fff; border-color: var(--line-strong); }
-  .film-tab.active { border-color: var(--green); background: #fff; }
+  .film-tab.active { border-color: var(--green); background: #fff; box-shadow: 0 1px 3px rgba(11, 92, 73, 0.14); }
   .film-thumb {
     position: relative;
     width: 42px;
@@ -399,22 +402,29 @@
     pointer-events: none;
   }
 
-  /* Physical A4-Proportioned Legal Affidavit Sheet (Locked to Viewer Top & Bottom Edges) */
+  /* Full-Height Docked Legal Affidavit Pane (Edge-to-Edge Paper Sheet, Zero Floating Shadow) */
   .affidavit-paper {
+    height: 100%;
+    min-height: 0;
     width: 100%;
     background: var(--paper);
-    border-radius: 2px;
-    box-shadow: 0 1px 3px rgba(20, 26, 23, 0.2), 0 18px 40px -14px rgba(20, 26, 23, 0.24);
-    padding: 28px 30px 24px;
+    border-left: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    gap: 18px;
+  }
+  .aff-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
   }
   .aff-title {
-    font: 400 22px/1.2 var(--serif);
+    font: 400 23px/1.2 var(--serif);
     letter-spacing: -0.35px;
     margin: 0;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--line);
   }
   .aff-table {
@@ -426,17 +436,18 @@
     text-align: left;
     font: 600 11px var(--mono);
     color: var(--ink-3);
-    padding: 0 8px 7px 6px;
+    padding: 0 8px 8px 6px;
     border-bottom: 1px solid var(--line);
   }
   .aff-table tbody tr { cursor: pointer; transition: background-color 110ms ease; }
   .aff-table tbody tr:hover { background: #f6f5f0; }
   .aff-table tbody tr.active-row { background: #edf4f1; }
   .aff-table td {
-    padding: 9px 8px 9px 6px;
+    padding: 10px 8px 10px 6px;
     border-bottom: 1px solid #efede7;
     vertical-align: baseline;
     color: var(--ink);
+    white-space: nowrap;
   }
   .aff-table td.mono {
     font: 500 12px var(--mono);
@@ -451,16 +462,17 @@
   }
   .aff-quote {
     margin: 0;
-    font: 15.5px/1.62 var(--serif);
+    font: 16px/1.68 var(--serif);
     color: #26302c;
-    padding-left: 14px;
+    padding-left: 16px;
     border-left: 2.5px solid var(--green);
   }
   .aff-sig {
     display: grid;
     grid-template-columns: 1.3fr 0.7fr;
     gap: 20px;
-    padding-top: 18px;
+    margin-top: auto;
+    padding-top: 28px;
     font-size: 11.5px;
     color: var(--ink-3);
   }
@@ -471,15 +483,16 @@
     justify-content: space-between;
   }
   .aff-bar {
-    margin-top: auto;
-    padding-top: 16px;
+    flex-shrink: 0;
+    background: var(--chrome);
     border-top: 1px solid var(--line);
+    padding: 14px 28px 16px;
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
   }
   .aff-prompt {
-    font: 600 14.5px/1.3 var(--sans);
+    font: 600 14px/1.3 var(--sans);
     color: var(--ink);
     margin: 0;
   }
@@ -498,22 +511,26 @@
   .btn-quiet { color: var(--ink-2); font-weight: 550; }
   .btn-quiet:hover { color: var(--ink); }
 
-  /* Mode B: Single Document Inspection Sheet (Unboxed Desk Controls + Retained Highlight) */
+  /* Mode B: Full-Height Docked Document Inspection Pane (Top Context + Full Canvas + Bottom Control Dock) */
   .single-stage {
+    flex: 1;
     width: 100%;
-    max-width: 900px;
+    height: 100%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 14px;
   }
   .stage-context {
     width: 100%;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
+    flex-shrink: 0;
   }
   .stage-ctx-actions { display: flex; align-items: center; gap: 8px; }
   .back-link {
@@ -523,19 +540,28 @@
     color: var(--ink-2);
   }
   .back-link:hover { color: var(--ink); }
+  .single-canvas {
+    flex: 1;
+    min-height: 0;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
   .sheet-frame {
     position: relative;
     display: inline-block;
     max-width: 100%;
     background: var(--paper);
     border-radius: 2px;
-    box-shadow: 0 1px 3px rgba(20, 26, 23, 0.2), 0 16px 36px -12px rgba(20, 26, 23, 0.22);
+    box-shadow: 0 2px 6px rgba(20, 26, 23, 0.2), 0 18px 40px -14px rgba(20, 26, 23, 0.24);
     overflow: hidden;
   }
   .sheet-frame img {
     display: block;
     max-width: 100%;
-    max-height: calc(100vh - 245px);
+    max-height: calc(100vh - 220px);
     width: auto;
     height: auto;
     background: #fff;
@@ -557,11 +583,19 @@
     border-bottom: 1px solid var(--line);
   }
 
-  /* Unboxed Flat Desk Hairline Bar (Zero Rounded Box / Zero Pill Chips) */
-  .doc-toolbar {
+  /* Bottom Docked Inspection Toolbar (Zero Floating Boxes / Zero Pill Chips) */
+  .single-dock {
     width: 100%;
-    border-top: 1px solid var(--line-strong);
-    padding-top: 11px;
+    background: var(--chrome);
+    border-top: 1px solid var(--line);
+    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .doc-toolbar {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -698,6 +732,7 @@
     .r-name { font-size: 12px; }
     .desk {
       flex: 1;
+      height: auto;
       padding: 12px 12px 0;
       gap: 12px;
       overflow: visible;
@@ -705,21 +740,27 @@
     }
     .compare-stage {
       flex: 1;
+      height: auto;
       margin: 0;
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 12px;
     }
+    .viewer-col { height: auto; }
     .viewer-stage { display: none; }
     .filmstrip {
       display: flex !important;
       flex-direction: column;
       gap: 7px;
+      background: transparent;
+      border-top: none;
+      padding: 0;
     }
     .film-tab {
       padding: 7px 9px;
       border-color: transparent !important;
+      box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
       gap: 12px;
     }
     .film-thumb { width: 62px; height: 42px; }
@@ -732,29 +773,31 @@
     }
     .affidavit-paper {
       flex: 1;
-      padding: 18px 16px 0;
-      gap: 14px;
+      height: auto;
+      border-left: none;
+      border-radius: 3px 3px 0 0;
       box-shadow: 0 1px 3px rgba(20, 26, 23, 0.16);
     }
+    .aff-body { padding: 18px 16px 16px; gap: 14px; overflow: visible; }
     .aff-title { font-size: 18px; padding-bottom: 9px; }
     .aff-table { font-size: 12px; }
-    .aff-table td.mono { font-size: 11px; }
+    .aff-table td { white-space: normal; }
+    .aff-table td.mono { font-size: 11px; white-space: nowrap; }
     .aff-table mark { font-size: 12.5px; }
     .aff-quote { font-size: 14px; }
     .aff-sig { padding-top: 10px; gap: 12px; }
     .aff-bar {
       position: sticky;
       bottom: 0;
-      margin: auto -16px 0;
       padding: 12px 16px 14px;
-      background: var(--chrome);
-      border-top: 1px solid var(--line);
       gap: 9px;
     }
     .aff-prompt { font-size: 13.5px; }
     .aff-actions { justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
     .aff-actions button, .aff-actions a { white-space: nowrap; font-size: 12.5px; padding: 7px 10px; }
     .aff-actions .btn-primary { flex: 1; justify-content: center; }
+    .single-stage { height: auto; }
+    .single-canvas { padding: 12px 0; }
     .draft-paper { padding: 20px 18px; }
   }
 </style>
@@ -1217,15 +1260,17 @@ function renderDesk() {
           <div class="filmstrip" style="grid-template-columns:repeat(${scans.length}, minmax(0, 1fr));">${filmTabs}</div>
         </div>
         <article class="affidavit-paper">
-          <h1 class="aff-title">One-and-Same-Person Affidavit</h1>
-          <table class="aff-table">
-            <thead><tr><th>Document</th><th>Ref / ID</th><th>Name on record</th></tr></thead>
-            <tbody>${tableRows}</tbody>
-          </table>
-          <p class="aff-quote">“${esc(s.affidavit_statement)}”</p>
-          <div class="aff-sig">
-            <div class="aff-sig-line"><span>Signature of declarant</span></div>
-            <div class="aff-sig-line"><span>Date</span></div>
+          <div class="aff-body">
+            <h1 class="aff-title">One-and-Same-Person Affidavit</h1>
+            <table class="aff-table">
+              <thead><tr><th>Document</th><th>Ref / ID</th><th>Name on record</th></tr></thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+            <p class="aff-quote">“${esc(s.affidavit_statement)}”</p>
+            <div class="aff-sig">
+              <div class="aff-sig-line"><span>Signature of declarant</span></div>
+              <div class="aff-sig-line"><span>Date</span></div>
+            </div>
           </div>
           <div class="aff-bar">${barHtml}</div>
         </article>
@@ -1268,13 +1313,15 @@ function renderDesk() {
     desk.innerHTML = `
       <div class="single-stage">
         ${s.name_variants.length >= 2 ? `<div class="stage-context"><button type="button" class="back-link" data-back-affidavit>← Compare names</button></div>` : ''}
-        <div class="sheet-frame">${body}</div>
-        <div class="doc-toolbar">
-          <span class="tb-mono" style="color:var(--rust);">Excluded · ${esc(exc.bill_date)} (${exc.age_days}d &gt; ${exc.max_age_days || 90}d limit)</span>
-          ${exc.translation_en ? `
-            <span class="tb-div"></span>
-            <button type="button" class="tb-toggle ${state.sheetMode !== 'draft' ? 'active' : ''}" data-sm="compressed">Scan</button>
-            <button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="draft">English draft</button>` : ''}
+        <div class="single-canvas"><div class="sheet-frame">${body}</div></div>
+        <div class="single-dock">
+          <div class="doc-toolbar">
+            <span class="tb-mono" style="color:var(--rust);">Excluded · ${esc(exc.bill_date)} (${exc.age_days}d &gt; ${exc.max_age_days || 90}d limit)</span>
+            ${exc.translation_en ? `
+              <span class="tb-div"></span>
+              <button type="button" class="tb-toggle ${state.sheetMode !== 'draft' ? 'active' : ''}" data-sm="compressed">Scan</button>
+              <button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="draft">English draft</button>` : ''}
+          </div>
         </div>
       </div>`;
     desk.querySelector('[data-back-affidavit]')?.addEventListener('click', () => { state.selected = 'affidavit'; render(); });
@@ -1324,20 +1371,22 @@ function renderDesk() {
   desk.innerHTML = `
     <div class="single-stage">
       ${contextBar}
-      <div class="sheet-frame">${sheetHtml}</div>
-      <div class="doc-toolbar">
-        <span class="tb-mono">${doc.raw_kb} → ${doc.size_kb} KB</span>
-        <span class="tb-div"></span>
-        <select id="slotSelect" class="tb-select" aria-label="Portal slot">${slotOpts}</select>
-        <label class="tb-cap-wrap"><input id="capInput" class="tb-input" type="number" min="40" max="5000" value="${doc.max_kb}" aria-label="Max KB">KB</label>
-        <button id="repackBtn" class="btn-outline" type="button" style="padding:3px 9px;font-size:12.5px;">Repack</button>
-        <span class="tb-div"></span>
-        <button id="ocrToggleBtn" type="button" class="tb-toggle ${ov.needs_legibility_review ? 'warn' : (state.showTokens ? 'active' : '')}">${esc(ocrLabel)}</button>
-        ${doc.raw_preview_data_url ? `<button type="button" class="tb-toggle ${state.sheetMode === 'raw' ? 'active' : ''}" data-sm="${state.sheetMode === 'raw' ? 'compressed' : 'raw'}">Raw ${doc.rotation_cw}°</button>` : ''}
-        ${doc.has_en_draft ? `<button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="${state.sheetMode === 'draft' ? 'compressed' : 'draft'}">English draft</button>` : ''}
-        <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/${encodeURIComponent(doc.output_filename)}" target="_blank" rel="noopener">PDF ↗</a>
+      <div class="single-canvas"><div class="sheet-frame">${sheetHtml}</div></div>
+      <div class="single-dock">
+        <div class="doc-toolbar">
+          <span class="tb-mono">${doc.raw_kb} → ${doc.size_kb} KB</span>
+          <span class="tb-div"></span>
+          <select id="slotSelect" class="tb-select" aria-label="Portal slot">${slotOpts}</select>
+          <label class="tb-cap-wrap"><input id="capInput" class="tb-input" type="number" min="40" max="5000" value="${doc.max_kb}" aria-label="Max KB">KB</label>
+          <button id="repackBtn" class="btn-outline" type="button" style="padding:3px 9px;font-size:12.5px;">Repack</button>
+          <span class="tb-div"></span>
+          <button id="ocrToggleBtn" type="button" class="tb-toggle ${ov.needs_legibility_review ? 'warn' : (state.showTokens ? 'active' : '')}">${esc(ocrLabel)}</button>
+          ${doc.raw_preview_data_url ? `<button type="button" class="tb-toggle ${state.sheetMode === 'raw' ? 'active' : ''}" data-sm="${state.sheetMode === 'raw' ? 'compressed' : 'raw'}">Raw ${doc.rotation_cw}°</button>` : ''}
+          ${doc.has_en_draft ? `<button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="${state.sheetMode === 'draft' ? 'compressed' : 'draft'}">English draft</button>` : ''}
+          <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/${encodeURIComponent(doc.output_filename)}" target="_blank" rel="noopener">PDF ↗</a>
+        </div>
+        ${tokenLine}
       </div>
-      ${tokenLine}
     </div>`;
 
   desk.querySelector('[data-back-affidavit]')?.addEventListener('click', () => { state.selected = 'affidavit'; render(); });
