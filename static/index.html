@@ -4,37 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Folio</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F5F2EB'/%3E%3Cpath d='M9 7h11a2 2 0 0 1 2 2v16H9V7Z' fill='none' stroke='%239E3C22' stroke-width='2.1'/%3E%3Cpath d='M13 7v18' stroke='%239E3C22' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FDFCF9'/%3E%3Cpath d='M9 7h11a2 2 0 0 1 2 2v16H9V7Z' fill='none' stroke='%23194A38' stroke-width='2.1'/%3E%3Cpath d='M13 7v18' stroke='%23194A38' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
 
   :root {
-    --paper: #F5F2EB;
-    --leaf: #FCFBF8;
-    --wash: #ECE7DC;
-    --wash-hover: #E3DDD0;
-    --rule: rgba(27, 25, 23, 0.12);
-    --rule-strong: rgba(27, 25, 23, 0.24);
-    --ink: #1B1917;
-    --ink-2: #524D47;
-    --ink-3: #857E75;
-    --sienna: #9E3C22;
-    --sienna-soft: rgba(158, 60, 34, 0.08);
-    --sage: #2B6A4E;
-    --serif: 'Newsreader', 'Iowan Old Style', 'New York', Georgia, serif;
-    --display: 'Instrument Serif', 'Newsreader', 'Iowan Old Style', Georgia, serif;
-    --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    --porcelain: #FDFCF9;
+    --alabaster: #F2F2EE;
+    --paper-pure: #FFFFFF;
+    --wash: #EAEAE4;
+    --rule: rgba(20, 26, 23, 0.10);
+    --rule-strong: rgba(20, 26, 23, 0.22);
+    --ink: #141A17;
+    --ink-2: #4E5752;
+    --ink-3: #828B86;
+    --forest: #194A38;
+    --forest-soft: rgba(25, 74, 56, 0.08);
+    --amber-hl: rgba(246, 207, 94, 0.42);
+    --amber-line: rgba(189, 134, 24, 0.68);
+    --rust: #A34124;
+    --serif: 'Fraunces', 'Iowan Old Style', 'New York', Georgia, serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
   }
 
   html, body {
     margin: 0;
     min-height: 100%;
-    background: var(--paper);
+    background: var(--porcelain);
     color: var(--ink);
-    font: 400 15px/1.55 var(--sans);
+    font: 400 14.5px/1.55 var(--sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -53,7 +54,7 @@
   }
   button:disabled { opacity: 0.42; cursor: not-allowed; }
   button:focus-visible, input:focus-visible, textarea:focus-visible {
-    outline: 2px solid var(--sienna);
+    outline: 2px solid var(--forest);
     outline-offset: 2px;
   }
 
@@ -68,332 +69,323 @@
     flex: none;
   }
 
-  /* Editorial Micro-Kicker (strictly for structural section anchors) */
-  .kicker {
-    font: 600 10.5px/1.2 var(--sans);
-    letter-spacing: 0.09em;
+  .micro {
+    font: 600 10px/1.2 var(--sans);
+    letter-spacing: 0.10em;
     text-transform: uppercase;
     color: var(--ink-3);
   }
-  .kicker.sienna { color: var(--sienna); }
+  .micro.forest { color: var(--forest); }
 
-  /* Sharp Print-Style Buttons (NO generic 999px SaaS bubbles) */
-  .btn-ink {
-    background: var(--ink);
-    color: var(--leaf);
-    border-radius: 3px;
-    padding: 10px 18px;
-    font: 500 13.5px/1 var(--sans);
-    letter-spacing: -0.005em;
+  .btn-forest {
+    background: var(--forest);
+    color: var(--paper-pure);
+    padding: 11px 22px;
+    border-radius: 2px;
+    font: 500 13px/1 var(--sans);
+    white-space: nowrap;
   }
-  .btn-ink:hover { background: var(--sienna); }
+  .btn-forest:hover { background: var(--ink); }
 
   .btn-outline {
     border: 1px solid var(--rule-strong);
     color: var(--ink);
-    border-radius: 3px;
+    border-radius: 2px;
     padding: 8px 14px;
-    font: 500 13px/1 var(--sans);
+    font: 500 12.5px/1 var(--sans);
+    white-space: nowrap;
   }
-  .btn-outline:hover { border-color: var(--ink); background: var(--leaf); }
+  .btn-outline:hover { border-color: var(--ink); background: var(--paper-pure); }
 
-  .btn-link {
+  .btn-quiet {
+    font: 500 13px/1.2 var(--sans);
     color: var(--ink-2);
-    font: 500 13.5px/1.2 var(--sans);
     padding: 3px 0;
     white-space: nowrap;
     flex: none;
   }
-  .btn-link:hover { color: var(--ink); }
-  .btn-link.sienna { color: var(--sienna); }
-  .btn-link.sienna:hover { color: var(--ink); }
-  .btn-link.underlined {
+  .btn-quiet:hover { color: var(--ink); }
+  .btn-quiet.underlined {
     border-bottom: 1px solid var(--rule-strong);
     padding-bottom: 2px;
   }
-  .btn-link.underlined:hover { border-bottom-color: var(--ink); }
+  .btn-quiet.underlined:hover { border-bottom-color: var(--ink); }
 
   /* ==============================================================
-     VIEW 1: EDITORIAL BROADSHEET DESK
-     Zero floating SaaS cards, zero Perplexity centered search hero
+     VIEW 1: SUNLIT PORCELAIN GALLERY & MONOGRAPH CATALOG (OPTION C)
      ============================================================== */
-  .desk {
-    max-width: 1180px;
+  .gallery-page {
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 0 44px 72px;
+    padding: 0 56px 64px;
   }
 
-  .masthead {
-    height: 60px;
-    display: flex;
+  .g-header {
+    height: 62px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     border-bottom: 1px solid var(--rule);
   }
-  .wordmark {
-    font: 400 26px/1 var(--display);
-    letter-spacing: -0.01em;
+  .g-brand {
+    justify-self: start;
+    font: 500 21px/1 var(--serif);
+    letter-spacing: -0.025em;
     color: var(--ink);
-    gap: 7px;
   }
-  .wordmark-mark {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--sienna);
-    margin-top: 3px;
-  }
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 26px;
-  }
-  .nav-link {
-    font: 500 13.5px var(--sans);
-    color: var(--ink-2);
-    position: relative;
+  .g-nav { display: flex; align-items: center; gap: 28px; }
+  .g-nav button {
+    font: 500 13px var(--sans);
+    color: var(--ink-3);
     padding: 4px 0;
+    position: relative;
   }
-  .nav-link:hover, .nav-link.active { color: var(--ink); }
-  .nav-link.active::after {
+  .g-nav button:hover, .g-nav button.active { color: var(--ink); }
+  .g-nav button.active::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
     bottom: -19px;
     height: 1.5px;
-    background: var(--ink);
+    background: var(--forest);
   }
   .nav-count {
-    font-size: 11.5px;
-    color: var(--sienna);
-    margin-left: 4px;
+    font-size: 11px;
+    color: var(--forest);
+    margin-left: 3px;
+  }
+  .g-right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
 
-  /* Flush-Left Reading Desk Baseline (Asymmetric, ~120px tall — puts books high above fold) */
-  .desk-prompt {
-    padding: 26px 0 22px;
+  /* Editorial Hero Spread: Inline Editable Mood + Giant Gallery Chapter Feature */
+  .hero-spread {
+    padding: 34px 0 38px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) 212px 264px;
+    gap: 46px;
+    align-items: center;
     border-bottom: 1px solid var(--rule);
   }
-  .prompt-line {
-    margin-top: 10px;
+  .hero-spread.no-alts { grid-template-columns: minmax(0, 1.35fr) 212px; }
+
+  .mood-wrap { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .intent-inline {
     display: flex;
     align-items: baseline;
-    gap: 18px;
+    gap: 12px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--rule-strong);
-    padding-bottom: 10px;
-    transition: border-color 160ms ease;
+    width: 100%;
+    transition: border-color 150ms ease;
   }
-  .prompt-line:focus-within { border-bottom-color: var(--sienna); }
-  .prompt-line input {
+  .intent-inline:focus-within { border-bottom-color: var(--forest); }
+  .intent-inline input {
     flex: 1;
     min-width: 0;
     border: none;
     background: transparent;
-    font: 400 27px/1.25 var(--serif);
-    letter-spacing: -0.015em;
-    color: var(--ink);
+    font: 400 15px/1.3 var(--serif);
+    font-style: italic;
+    color: var(--forest);
     outline: none;
     padding: 0;
   }
-  .prompt-line input::placeholder { color: rgba(82, 77, 71, 0.45); font-style: italic; }
-  .prompt-go {
-    font: 500 13.5px/1 var(--sans);
+  .intent-inline input::placeholder { color: var(--ink-3); }
+  .intent-go {
+    font: 500 12px/1 var(--sans);
     color: var(--ink-3);
-    padding: 6px 0;
     white-space: nowrap;
     flex: none;
   }
-  .prompt-line:focus-within .prompt-go,
-  .prompt-line.has-value .prompt-go,
-  .prompt-go:hover { color: var(--sienna); }
+  .intent-inline:focus-within .intent-go,
+  .intent-inline.has-value .intent-go,
+  .intent-go:hover { color: var(--forest); }
 
-  .prompt-starters {
-    margin-top: 12px;
+  .mood-starters {
     display: flex;
     align-items: center;
-    gap: 8px 18px;
+    gap: 6px 16px;
     flex-wrap: wrap;
   }
   .starter-btn {
-    font: 400 13.5px/1.3 var(--serif);
-    font-style: italic;
-    color: var(--ink-2);
-    border-bottom: 1px solid transparent;
+    font: 400 12.5px/1.2 var(--sans);
+    color: var(--ink-3);
     padding: 2px 0;
+    border-bottom: 1px solid transparent;
   }
-  .starter-btn:hover { color: var(--sienna); border-bottom-color: rgba(158, 60, 34, 0.35); }
+  .starter-btn:hover { color: var(--forest); border-bottom-color: rgba(25, 74, 56, 0.35); }
 
-  /* Unboxed Broadsheet Feature Spread (Replaces floating SaaS result card) */
-  .broadsheet-pick {
-    padding: 30px 0 32px;
-    border-bottom: 1px solid var(--rule);
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr) 290px;
-    gap: 32px;
-    align-items: start;
-  }
-  .broadsheet-pick.no-alts { grid-template-columns: 132px minmax(0, 1fr); }
-  .pick-cover {
-    width: 132px;
-    aspect-ratio: 1 / 1.414;
-    object-fit: cover;
-    border-radius: 2px 5px 5px 2px;
-    box-shadow:
-      0 1px 2px rgba(27, 25, 23, 0.14),
-      0 12px 24px -12px rgba(27, 25, 23, 0.28);
-  }
-  .pick-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .pick-title {
-    margin: 2px 0 0;
-    font: 500 28px/1.18 var(--serif);
-    letter-spacing: -0.02em;
+  .hero-kicker { margin-bottom: 6px; }
+  .hero-title {
+    margin: 0 0 12px;
+    font: 400 42px/1.08 var(--serif);
+    letter-spacing: -0.025em;
     color: var(--ink);
   }
-  .pick-excerpt {
-    margin: 4px 0 12px;
-    max-width: 58ch;
-    font: 400 16px/1.62 var(--serif);
+  .hero-lead {
+    margin: 0 0 22px;
+    max-width: 54ch;
+    font: 400 15px/1.65 var(--sans);
     color: var(--ink-2);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .pick-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .hero-btns { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 
-  .pick-alts {
+  .studio-book {
+    width: 212px;
+    aspect-ratio: 1 / 1.414;
+    position: relative;
+    border-radius: 2px 4px 4px 2px;
+    overflow: hidden;
+    background: var(--alabaster);
+    box-shadow:
+      0 2px 4px rgba(20, 26, 23, 0.12),
+      0 28px 50px -20px rgba(20, 26, 23, 0.28);
+    cursor: pointer;
+    padding: 0;
+  }
+  .studio-book::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18) 38%, transparent);
+    pointer-events: none;
+  }
+  .studio-book img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .companion-col {
     border-left: 1px solid var(--rule);
-    padding-left: 26px;
+    padding-left: 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
   }
-  .alt-row {
+  .comp-item {
     width: 100%;
     flex-direction: column;
     align-items: flex-start;
     text-align: left;
-    gap: 2px;
-    padding: 6px 0;
+    gap: 3px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--rule);
   }
-  .alt-row:last-child { border-bottom: none; }
-  .alt-row-title {
-    font: 500 14.5px/1.3 var(--serif);
-    color: var(--ink);
-  }
-  .alt-row:hover .alt-row-title { color: var(--sienna); }
-  .alt-row-meta {
-    font: 400 12px var(--sans);
-    color: var(--ink-3);
-  }
+  .comp-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .comp-num { font: 500 11px var(--sans); color: var(--forest); }
+  .comp-t { font: 400 15.5px/1.3 var(--serif); color: var(--ink); }
+  .comp-item:hover .comp-t { color: var(--forest); }
+  .comp-m { font: 400 12px var(--sans); color: var(--ink-3); }
 
-  /* Shelf Index Bar & Bookshop Gallery */
-  .shelf-bar {
-    padding: 24px 0 14px;
+  /* Lower Zone: Numbered Museum Catalog Strip */
+  .catalog {
+    padding-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cat-bar {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
   }
-  .shelf-tabs {
+  .cat-filters {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 24px;
     overflow-x: auto;
   }
-  .shelf-tab {
-    font: 500 13.5px var(--sans);
+  .cat-tab {
+    font: 500 13px var(--sans);
     color: var(--ink-3);
-    padding: 3px 0;
-    white-space: nowrap;
+    padding-bottom: 4px;
     border-bottom: 1.5px solid transparent;
+    white-space: nowrap;
   }
-  .shelf-tab:hover { color: var(--ink); }
-  .shelf-tab.active { color: var(--ink); border-bottom-color: var(--sienna); }
+  .cat-tab:hover { color: var(--ink); }
+  .cat-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
 
-  .shelf-aux { display: flex; align-items: center; gap: 16px; flex: none; }
-  .aux-link { font: 400 13px var(--sans); color: var(--ink-3); white-space: nowrap; }
-  .aux-link:hover, .aux-link.active { color: var(--sienna); }
+  .cat-aux { display: flex; align-items: center; gap: 16px; flex: none; }
+  .aux-link { font: 400 12.5px var(--sans); color: var(--ink-3); white-space: nowrap; }
+  .aux-link:hover, .aux-link.active { color: var(--forest); }
 
-  /* 6-Column Harmonious Desktop Bookshop Row */
-  .gallery {
-    padding-top: 12px;
+  .cat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-    gap: 36px 24px;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 32px 26px;
     align-items: start;
   }
-  .book-card {
+  .cat-card {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     text-align: left;
-    gap: 11px;
+    gap: 10px;
     padding: 0;
   }
-  .book-cover-frame {
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+  .cat-idx { font: 500 10.5px var(--sans); color: var(--ink-3); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .cat-tag { font: 500 10px var(--sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cat-tag.selected { color: var(--forest); font-weight: 600; }
+
+  .cat-frame {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1.414;
-    border-radius: 2px 5px 5px 2px;
+    border-radius: 2px 4px 4px 2px;
     overflow: hidden;
-    background: var(--wash);
-    box-shadow:
-      0 1px 2px rgba(27, 25, 23, 0.13),
-      0 10px 20px -12px rgba(27, 25, 23, 0.25);
-    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 200ms ease;
+    background: var(--alabaster);
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.10), 0 12px 24px -14px rgba(20, 26, 23, 0.24);
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease;
   }
-  .book-cover-frame::after {
+  .cat-frame::after {
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
-    width: 9px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.14) 40%, rgba(0, 0, 0, 0.04) 64%, transparent);
+    width: 8px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.14) 40%, transparent);
     pointer-events: none;
   }
-  .book-card:hover .book-cover-frame {
+  .cat-card:hover .cat-frame {
     transform: translateY(-4px);
-    box-shadow:
-      0 2px 4px rgba(27, 25, 23, 0.15),
-      0 18px 30px -12px rgba(27, 25, 23, 0.30);
+    box-shadow: 0 2px 4px rgba(20, 26, 23, 0.12), 0 20px 32px -14px rgba(20, 26, 23, 0.30);
   }
-  .book-cover-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scan-badge {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    background: rgba(252, 251, 248, 0.94);
-    color: var(--ink-2);
-    border: 1px solid var(--rule-strong);
-    border-radius: 2px;
-    padding: 2px 7px;
-    font: 600 10px/1.3 var(--sans);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-  .book-title {
-    font: 500 14.5px/1.3 var(--serif);
+  .cat-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .cat-title {
+    font: 400 14.5px/1.28 var(--serif);
     color: var(--ink);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .book-sub {
-    font: 400 12.5px var(--sans);
+  .cat-author {
+    font: 400 12px var(--sans);
     color: var(--ink-3);
     margin-top: -6px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .book-sub.sienna { color: var(--sienna); }
 
-  /* Quiet Secondary Lists (Filtered, Duplicates, Notes) */
-  .quiet-list { max-width: 720px; display: flex; flex-direction: column; }
+  /* Quiet Secondary Lists (Filtered, Duplicates, Due, Notes) */
+  .quiet-list { max-width: 760px; display: flex; flex-direction: column; }
   .quiet-row {
     display: flex;
     align-items: center;
@@ -402,7 +394,7 @@
     padding: 15px 0;
     border-bottom: 1px solid var(--rule);
   }
-  .quiet-row-title { font: 500 15.5px var(--serif); color: var(--ink); }
+  .quiet-row-title { font: 400 16px var(--serif); color: var(--ink); }
   .quiet-row-sub { font: 400 12.5px var(--sans); color: var(--ink-3); margin-top: 2px; }
 
   .note-entry {
@@ -413,15 +405,22 @@
     gap: 8px;
   }
   .note-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .note-title { font: 500 19px var(--serif); color: var(--ink); }
+  .note-title { font: 400 19px var(--serif); color: var(--ink); }
   .note-meta { font: 400 12.5px var(--sans); color: var(--ink-3); }
-  .note-quote { margin: 0; font: 400 15.5px/1.65 var(--serif); color: var(--ink-2); max-width: 60ch; }
+  .note-quote { margin: 0; font: 400 14.5px/1.65 var(--sans); color: var(--ink-2); max-width: 62ch; }
+  .peek-link {
+    font: 500 12.5px/1 var(--sans);
+    color: var(--forest);
+    border-bottom: 1px solid rgba(25, 74, 56, 0.35);
+    padding-bottom: 2px;
+  }
+  .peek-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
-  /* Slide-Over Book Index Drawer */
+  /* Slide-Over Book Chapters Drawer */
   .scrim {
     position: fixed;
     inset: 0;
-    background: rgba(27, 25, 23, 0.30);
+    background: rgba(20, 26, 23, 0.30);
     display: none;
     justify-content: flex-end;
     z-index: 60;
@@ -431,7 +430,7 @@
     width: 450px;
     max-width: 100vw;
     height: 100%;
-    background: var(--paper);
+    background: var(--porcelain);
     border-left: 1px solid var(--rule-strong);
     display: flex;
     flex-direction: column;
@@ -449,10 +448,10 @@
     aspect-ratio: 1 / 1.414;
     object-fit: cover;
     border-radius: 2px 4px 4px 2px;
-    box-shadow: 0 6px 16px rgba(27, 25, 23, 0.16);
+    box-shadow: 0 6px 16px rgba(20, 26, 23, 0.16);
   }
-  .drawer-title { margin: 0 0 5px; font: 500 20px/1.22 var(--serif); }
-  .drawer-sub { font: 400 13px var(--sans); color: var(--ink-2); }
+  .drawer-title { margin: 0 0 5px; font: 400 20px/1.22 var(--serif); }
+  .drawer-sub { font: 400 12.5px var(--sans); color: var(--ink-2); }
   .drawer-list { flex: 1; overflow-y: auto; padding: 8px 24px 24px; }
   .ch-item {
     width: 100%;
@@ -461,10 +460,10 @@
     justify-content: space-between;
     text-align: left;
   }
-  .ch-item:hover .ch-item-name { color: var(--sienna); }
-  .ch-item-name { font: 500 15.5px/1.3 var(--serif); color: var(--ink); }
-  .ch-item-meta { font: 400 12.5px var(--sans); color: var(--ink-3); margin-top: 2px; }
-  .ch-item-min { font: 400 13px var(--sans); color: var(--ink-2); white-space: nowrap; margin-left: 14px; }
+  .ch-item:hover .ch-item-name { color: var(--forest); }
+  .ch-item-name { font: 400 15.5px/1.3 var(--serif); color: var(--ink); }
+  .ch-item-meta { font: 400 12px var(--sans); color: var(--ink-3); margin-top: 2px; }
+  .ch-item-min { font: 400 12.5px var(--sans); color: var(--ink-2); white-space: nowrap; margin-left: 14px; }
   .drawer-foot {
     padding: 16px 24px;
     border-top: 1px solid var(--rule);
@@ -475,13 +474,13 @@
   }
 
   /* ==============================================================
-     VIEW 2: QUIET READING ROOM + INLINE EDITORIAL HEADNOTE
-     Zero Figma right sidebar, zero black top-bar CTA, zero tag pills
+     VIEW 2: CALM ALABASTER READING ROOM + BORDERLESS AMBIENT HEADNOTE
+     (Transplanted from Baseline v3: PDF sheet stays sole white leaf)
      ============================================================== */
   .reader {
     position: fixed;
     inset: 0;
-    background: var(--paper);
+    background: var(--alabaster);
     display: none;
     flex-direction: column;
     z-index: 80;
@@ -489,20 +488,20 @@
   .reader.open { display: flex; }
 
   .reader-folio-bar {
-    height: 50px;
-    padding: 0 28px;
+    height: 52px;
+    padding: 0 32px;
+    background: var(--porcelain);
     border-bottom: 1px solid var(--rule);
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 16px;
+    gap: 20px;
     flex-shrink: 0;
-    background: var(--paper);
   }
   .folio-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     min-width: 0;
   }
   .folio-title {
@@ -519,13 +518,12 @@
     gap: 12px;
     font: 500 12.5px var(--sans);
     color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  .pager-arrow {
-    width: 26px;
-    height: 26px;
-    color: var(--ink-2);
-  }
+  .pager-arrow { width: 26px; height: 26px; color: var(--ink-2); }
   .pager-arrow:hover { color: var(--ink); }
+
   .folio-right {
     display: flex;
     align-items: center;
@@ -535,7 +533,7 @@
   .folio-view-group {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     padding-right: 16px;
     border-right: 1px solid var(--rule-strong);
   }
@@ -548,24 +546,24 @@
   }
   .folio-action:hover { color: var(--ink); }
   .folio-action.active { color: var(--ink); border-bottom-color: var(--ink); }
-  .folio-action.recall-link { color: var(--sienna); }
+  .folio-action.recall-link { color: var(--forest); font-weight: 600; }
   .folio-action.recall-link:hover { color: var(--ink); }
 
-  .progress-rail { height: 1.5px; background: transparent; flex-shrink: 0; }
-  .progress-fill { height: 100%; background: var(--sienna); transition: width 180ms ease; }
+  .progress-rail { height: 2px; background: transparent; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: var(--forest); transition: width 180ms ease; }
 
   .reader-scroll {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 28px 32px 68px;
+    padding: 28px 32px 64px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 26px;
+    gap: 24px;
   }
 
-  /* Inline Editorial Headnote (Temporal context right above page 1 — Criterion Booklet feel) */
+  /* Borderless Ambient Headnote directly on cool alabaster (ZERO white card box!) */
   .headnote {
     width: 100%;
     max-width: 720px;
@@ -583,38 +581,39 @@
     display: flex;
     flex-direction: column;
     gap: 11px;
-    max-width: 62ch;
+    max-width: 64ch;
   }
   .beat-line {
     margin: 0;
-    font: 400 15.5px/1.58 var(--serif);
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    font: 400 14.5px/1.58 var(--sans);
     color: var(--ink-2);
   }
-  .beat-lead {
-    font-weight: 600;
-    color: var(--ink);
-  }
+  .beat-num { font: 600 11px var(--sans); color: var(--forest); font-variant-numeric: tabular-nums; }
+  .beat-lead { font-weight: 600; color: var(--ink); }
 
   .page-sheet {
     max-width: min(720px, 100%);
     height: auto;
-    background: var(--leaf);
-    border: 1px solid rgba(27, 25, 23, 0.08);
-    box-shadow: 0 14px 36px -22px rgba(27, 25, 23, 0.24);
+    background: var(--paper-pure);
+    border: 1px solid rgba(20, 26, 23, 0.08);
+    box-shadow: 0 18px 44px -24px rgba(20, 26, 23, 0.22);
     display: block;
   }
   .reflow-page {
     width: 100%;
     max-width: 680px;
-    background: var(--leaf);
-    border: 1px solid rgba(27, 25, 23, 0.08);
+    background: var(--paper-pure);
+    border: 1px solid rgba(20, 26, 23, 0.08);
     padding: 46px 54px;
-    font: 400 17.5px/1.82 var(--serif);
+    font: 400 17px/1.82 var(--serif);
     color: var(--ink);
     white-space: pre-wrap;
   }
 
-  /* Inline End-of-Chapter Colophon */
   .chapter-colophon {
     width: 100%;
     max-width: 720px;
@@ -626,20 +625,15 @@
     gap: 20px;
     flex-wrap: wrap;
   }
-  .colophon-copy {
-    font: 400 17px/1.4 var(--serif);
-    color: var(--ink);
-    margin-top: 4px;
-  }
+  .colophon-copy { font: 400 17px/1.4 var(--serif); color: var(--ink); margin-top: 4px; }
 
   /* ==============================================================
-     VIEW 3: FULL-PLANE ARCHIVAL ENDPAPER (CLOSED-BOOK RECALL)
-     Zero dimmed modal box, zero receipt framing, zero flat gray rows
+     VIEW 3: PORCELAIN FOLIO RECALL + 1:1 DIRECT PASSAGE CLIPPING
      ============================================================== */
   .endpaper {
     position: fixed;
     inset: 0;
-    background: var(--paper);
+    background: var(--porcelain);
     display: none;
     flex-direction: column;
     z-index: 100;
@@ -648,35 +642,35 @@
   .endpaper.open { display: flex; }
 
   .endpaper-bar {
-    height: 50px;
-    padding: 0 28px;
+    height: 52px;
+    padding: 0 36px;
     border-bottom: 1px solid var(--rule);
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     flex-shrink: 0;
+    background: var(--porcelain);
   }
-  .endpaper-body {
+  .endpaper-bar-left { justify-self: start; }
+  .endpaper-bar-right { justify-self: end; }
+
+  /* Recall Input: Serene Full-Plane Writing Sheet */
+  .recall-input-wrap {
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    padding: 56px 24px 80px;
+    padding: 60px 24px 80px;
     display: flex;
     flex-direction: column;
   }
-  .endpaper-heading {
+  .recall-h1 {
     margin: 10px 0 0;
-    font: 400 31px/1.22 var(--serif);
+    font: 400 34px/1.15 var(--serif);
     letter-spacing: -0.02em;
     color: var(--ink);
   }
-  .endpaper-sub {
-    margin: 8px 0 0;
-    font: 400 14px var(--sans);
-    color: var(--ink-3);
-  }
+  .recall-sub { margin: 8px 0 0; font: 400 13.5px var(--sans); color: var(--ink-3); }
 
-  /* Recall Input: Open Unboxed Writing Sheet */
   .recall-pad {
     margin-top: 28px;
     width: 100%;
@@ -686,14 +680,14 @@
     border-top: 1px solid var(--rule-strong);
     border-bottom: 1px solid var(--rule-strong);
     padding: 20px 2px;
-    font: 400 18.5px/1.72 var(--serif);
+    font: 400 17.5px/1.72 var(--serif);
     color: var(--ink);
     resize: vertical;
   }
-  .recall-pad::placeholder { color: rgba(82, 77, 71, 0.48); font-style: italic; }
-  .recall-pad:focus { outline: none; border-top-color: var(--sienna); border-bottom-color: var(--sienna); }
+  .recall-pad::placeholder { color: var(--ink-3); font-style: italic; }
+  .recall-pad:focus { outline: none; border-top-color: var(--forest); border-bottom-color: var(--forest); }
 
-  .endpaper-actions {
+  .recall-actions {
     margin-top: 22px;
     display: flex;
     align-items: center;
@@ -703,126 +697,165 @@
   }
   .mic-btn {
     border: 1px solid var(--rule-strong);
-    border-radius: 3px;
+    border-radius: 2px;
     padding: 9px 14px;
     font: 500 13px/1 var(--sans);
     color: var(--ink);
-    background: var(--leaf);
+    background: var(--paper-pure);
   }
   .mic-btn:hover { border-color: var(--ink); }
-  .mic-btn.recording { border-color: var(--sienna); color: var(--sienna); background: var(--sienna-soft); }
+  .mic-btn.recording { border-color: var(--rust); color: var(--rust); background: rgba(163, 65, 36, 0.08); }
 
-  /* Asymmetric Curiosity Feedback Architecture */
-  .stuck-band {
-    margin-top: 26px;
-    padding: 16px 0;
+  /* Recall Result: Two-Column Porcelain Folio + 1:1 Highlighted PDF Clipping */
+  .recall-split {
+    flex: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 44px 56px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 60px;
+    align-items: start;
+  }
+  .recall-split.single-col {
+    max-width: 680px;
+    grid-template-columns: 1fr;
+  }
+  .rec-left { display: flex; flex-direction: column; }
+
+  .rec-stuck {
+    margin-top: 22px;
+    padding: 14px 0;
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .stuck-list {
-    display: flex;
+    align-items: baseline;
+    gap: 10px 18px;
     flex-wrap: wrap;
-    gap: 6px 20px;
   }
-  .stuck-item {
-    font: 400 14px/1.45 var(--sans);
-    color: var(--ink-2);
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .stuck-tick { color: var(--sage); font-weight: 600; }
+  .rec-tick { font: 400 13.5px var(--sans); color: var(--ink-2); display: inline-flex; gap: 6px; }
+  .rec-tick b { color: var(--forest); font-weight: 600; }
 
-  .blindspot-section {
-    margin-top: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
+  .rec-list { margin-top: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .rec-row {
+    width: 100%;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 15px 18px;
+    border: 1px solid var(--rule);
+    background: var(--porcelain);
+    border-radius: 2px;
   }
-  .blindspot-item {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .rec-row:hover { border-color: var(--rule-strong); }
+  .rec-row.active {
+    background: var(--paper-pure);
+    border-color: var(--forest);
+    box-shadow: 0 10px 24px -18px rgba(25, 74, 56, 0.25);
   }
-  .blindspot-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .blindspot-lead {
-    margin: 0;
-    font: 600 19px/1.3 var(--serif);
-    color: var(--ink);
-    letter-spacing: -0.01em;
-  }
-  .peek-link {
-    font: 500 13px/1 var(--sans);
-    color: var(--sienna);
-    white-space: nowrap;
-    flex: none;
-    border-bottom: 1px solid rgba(158, 60, 34, 0.35);
-    padding-bottom: 2px;
-  }
-  .peek-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+  .rec-num { font: 600 11.5px var(--sans); color: var(--forest); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .rec-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .rec-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .rec-lead { font: 500 16.5px/1.25 var(--serif); color: var(--ink); }
+  .rec-pg { font: 500 12px var(--sans); color: var(--forest); white-space: nowrap; }
+  .rec-desc { font: 400 13.5px/1.55 var(--sans); color: var(--ink-2); }
 
-  .blindspot-note {
-    margin: 0;
-    max-width: 58ch;
-    font: 400 16px/1.6 var(--serif);
-    color: var(--ink-2);
-  }
-  .blindspot-quote {
-    margin: 6px 0 0;
-    padding: 2px 0 2px 16px;
-    border-left: 2px solid var(--sienna);
-    max-width: 56ch;
-    font: 400 15.5px/1.62 var(--serif);
-    font-style: italic;
-    color: var(--ink);
-  }
-
-  .endpaper-colophon {
-    margin-top: 38px;
+  .rec-foot {
+    margin-top: 32px;
     padding-top: 20px;
-    border-top: 3px double var(--rule-strong);
+    border-top: 1px solid var(--rule-strong);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
-  }
-  .retention-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font: 400 13px var(--sans);
-    color: var(--ink-3);
   }
   .pips { display: inline-flex; gap: 4px; align-items: center; }
   .pip { width: 6px; height: 6px; border-radius: 50%; background: var(--rule-strong); }
-  .pip.on { background: var(--sage); }
-  .pip.warn { background: var(--sienna); }
+  .pip.on { background: var(--forest); }
+  .pip.warn { background: var(--rust); }
 
-  /* Folder Dialog (Quiet Archival Sheet) */
+  /* Right Column: Auto-Hugging 1:1 Direct Passage Clipping */
+  .clipping-col { display: flex; flex-direction: column; gap: 12px; }
+  .clipping-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .clipping-frame {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: var(--paper-pure);
+    border: 1px solid var(--rule-strong);
+    box-shadow: 0 20px 44px -26px rgba(20, 26, 23, 0.22);
+    overflow: hidden;
+  }
+  .clipping-frame::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    background: linear-gradient(to bottom, transparent, var(--paper-pure));
+    pointer-events: none;
+  }
+  .clipping-inner {
+    position: relative;
+    width: 100%;
+    transition: transform 220ms ease;
+  }
+  .clipping-inner img { width: 100%; height: auto; display: block; }
+  .clip-hl {
+    position: absolute;
+    background: var(--amber-hl);
+    border-bottom: 1.5px solid var(--amber-line);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .clip-nib {
+    position: absolute;
+    left: 1.8%;
+    background: var(--forest);
+    color: var(--paper-pure);
+    font: 600 9.5px/1.2 var(--sans);
+    padding: 2px 5px;
+    border-radius: 1px;
+    pointer-events: none;
+    transform: translateY(-1px);
+  }
+  .clip-fallback-quote {
+    padding: 14px 16px;
+    border-left: 2px solid var(--forest);
+    background: var(--alabaster);
+    font: 400 14.5px/1.6 var(--serif);
+    font-style: italic;
+    color: var(--ink);
+  }
+  .clipping-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 400 12px var(--sans);
+    color: var(--ink-3);
+  }
+
+  /* Add Folder Dialog */
   .modal-scrim {
     position: fixed;
     inset: 0;
-    background: rgba(27, 25, 23, 0.36);
+    background: rgba(20, 26, 23, 0.36);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 110;
+    z-index: 120;
   }
   .modal-scrim.open { display: flex; }
   .folder-sheet {
     width: 520px;
     max-width: 100%;
-    background: var(--paper);
+    background: var(--porcelain);
     border: 1px solid var(--rule-strong);
     padding: 28px 30px;
     display: flex;
@@ -830,24 +863,24 @@
     gap: 16px;
   }
   .folder-top { display: flex; justify-content: space-between; align-items: start; gap: 14px; }
-  .folder-top h2 { margin: 0; font: 400 28px/1.15 var(--display); }
+  .folder-top h2 { margin: 0; font: 400 26px/1.15 var(--serif); }
   .folder-choice {
     width: 100%;
     padding: 14px 16px;
-    background: var(--leaf);
+    background: var(--paper-pure);
     border: 1px solid var(--rule);
     flex-direction: column;
     align-items: flex-start;
     gap: 3px;
     text-align: left;
   }
-  .folder-choice:hover { border-color: var(--sienna); }
-  .folder-choice strong { font: 500 14.5px var(--sans); color: var(--ink); }
+  .folder-choice:hover { border-color: var(--forest); }
+  .folder-choice strong { font: 500 14px var(--sans); color: var(--ink); }
   .folder-choice span { font: 400 12.5px var(--sans); color: var(--ink-3); }
   .path-row { display: flex; gap: 8px; }
   .path-row input {
     flex: 1;
-    background: var(--leaf);
+    background: var(--paper-pure);
     border: 1px solid var(--rule-strong);
     padding: 9px 12px;
     font: 400 13.5px var(--sans);
@@ -859,71 +892,67 @@
     left: 50%;
     transform: translateX(-50%);
     background: var(--ink);
-    color: var(--leaf);
+    color: var(--paper-pure);
     padding: 9px 18px;
-    border-radius: 3px;
+    border-radius: 2px;
     font: 400 13px var(--sans);
     display: none;
     z-index: 150;
   }
   .toast.show { display: block; }
 
-  @media (max-width: 900px) {
-    .broadsheet-pick { grid-template-columns: 110px minmax(0, 1fr); gap: 22px; }
-    .pick-alts { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 14px; }
+  @media (max-width: 1040px) {
+    .gallery-page { padding: 0 28px 56px; }
+    .hero-spread { grid-template-columns: minmax(0, 1fr) 176px; gap: 28px; }
+    .companion-col { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 16px; flex-direction: row; gap: 24px; }
+    .comp-item { border-bottom: none; padding-bottom: 0; }
+    .recall-split { grid-template-columns: 1fr; padding: 30px 28px 48px; gap: 36px; }
   }
 
   @media (max-width: 720px) {
-    .desk { padding: 0 18px 56px; }
-    .masthead { height: 54px; }
-    .nav-links { gap: 16px; }
-    .nav-link.active::after { bottom: -16px; }
-    .desk-prompt { padding: 18px 0 18px; }
-    .prompt-line { gap: 10px; }
-    .prompt-line input { font-size: 17.5px; }
-    .broadsheet-pick { grid-template-columns: 1fr; padding: 22px 0; gap: 16px; }
-    .pick-cover { width: 92px; }
-    .pick-title { font-size: 23px; }
-    .shelf-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 0 10px; }
-    .shelf-tabs { gap: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; }
+    .gallery-page { padding: 0 18px 48px; }
+    .g-header { height: 54px; grid-template-columns: auto 1fr; gap: 12px; }
+    .g-nav { justify-content: flex-end; gap: 16px; }
+    .g-nav button.active::after { bottom: -16px; }
+    .g-right { display: none; }
+    .hero-spread { grid-template-columns: 1fr; padding: 20px 0 24px; gap: 18px; }
+    .intent-inline input { font-size: 13.5px; }
+    .studio-book { display: none; }
+    .hero-title { font-size: 29px; }
+    .companion-col { flex-direction: column; gap: 12px; }
+    .cat-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .cat-filters { gap: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+    .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
     .reader-folio-bar { padding: 0 14px; grid-template-columns: auto 1fr auto; gap: 8px; }
     .folio-title { display: none; }
-    .folio-right { gap: 12px; }
+    .folio-view-group { gap: 10px; padding-right: 10px; }
     .reader-scroll { padding: 18px 14px 44px; }
     .reflow-page { padding: 24px 20px; font-size: 16px; }
-    .endpaper-bar { padding: 0 16px; }
-    .endpaper-body { padding: 32px 18px 56px; }
-    .endpaper-heading { font-size: 32px; }
+    .endpaper-bar { padding: 0 16px; grid-template-columns: auto 1fr; }
+    .endpaper-bar-right { display: none; }
+    .recall-input-wrap { padding: 30px 18px 52px; }
+    .recall-split { padding: 24px 18px 48px; }
+    .recall-h1 { font-size: 28px; }
+    .clipping-frame { height: 260px; }
   }
 </style>
 </head>
 <body>
 
-<div class="desk">
-  <header class="masthead">
-    <button type="button" class="wordmark" id="homeWordmark">Folio<span class="wordmark-mark"></span></button>
-    <nav class="nav-links" aria-label="Primary">
-      <button type="button" class="nav-link active" id="navLibrary">Library</button>
-      <button type="button" class="nav-link" id="navNotes">Notes</button>
-      <button type="button" class="nav-link" id="openScanBtn">Add folder</button>
+<div class="gallery-page">
+  <header class="g-header">
+    <button type="button" class="g-brand" id="homeWordmark">Folio</button>
+    <nav class="g-nav" aria-label="Primary">
+      <button type="button" class="active" id="navLibrary">Library</button>
+      <button type="button" id="navNotes">Notes</button>
+      <button type="button" id="openScanBtn">Add folder</button>
     </nav>
+    <div class="g-right">
+      <span class="micro">Local · read-only</span>
+    </div>
   </header>
 
-  <section id="deskPrompt" class="desk-prompt">
-    <div class="kicker">Tonight’s reading</div>
-    <form id="promptForm" class="prompt-line">
-      <input id="promptInput" type="text" placeholder="20 min, tired, RLHF or Stoicism…" autocomplete="off">
-      <button id="promptBtn" class="prompt-go" type="submit">Find chapter →</button>
-    </form>
-    <div id="promptStarters" class="prompt-starters">
-      <button type="button" class="starter-btn" data-hint="15 minutes, tired, want a calm story or philosophy chapter">Try: 15 min, unwind</button>
-      <button type="button" class="starter-btn" data-hint="20 minutes, clear intuition on RLHF and reward hacking">Intuition on RLHF</button>
-      <button type="button" class="starter-btn" data-hint="15 minutes, why side projects stall and how to finish">Finish stalled work</button>
-    </div>
-  </section>
-
-  <div id="recSlot"></div>
+  <div id="heroSlot"></div>
   <div id="contentSlot"></div>
 </div>
 
@@ -936,11 +965,11 @@
   </aside>
 </div>
 
-<!-- VIEW 2: QUIET READING ROOM -->
+<!-- VIEW 2: CALM ALABASTER READING ROOM + BORDERLESS HEADNOTE -->
 <section id="readerView" class="reader" aria-label="Chapter reader">
   <div class="reader-folio-bar">
     <div class="folio-left">
-      <button id="closeReaderBtn" class="btn-link" type="button">← Library</button>
+      <button id="closeReaderBtn" class="btn-quiet" type="button">← Library</button>
       <div id="readerName" class="folio-title"></div>
     </div>
     <div class="folio-pager">
@@ -960,13 +989,14 @@
   <div id="readerScroll" class="reader-scroll"></div>
 </section>
 
-<!-- VIEW 3: FULL-PLANE ARCHIVAL ENDPAPER (CLOSED-BOOK RECALL) -->
+<!-- VIEW 3: PORCELAIN FOLIO RECALL & 1:1 DIRECT PASSAGE CLIPPING -->
 <section id="recallEndpaper" class="endpaper" role="dialog" aria-modal="true" aria-label="Closed-book recall">
   <div class="endpaper-bar">
-    <button id="endpaperBackBtn" class="btn-link" type="button">← Back to pages</button>
-    <span id="endpaperFolio" class="kicker"></span>
+    <button id="endpaperBackBtn" class="btn-quiet endpaper-bar-left" type="button">← Back to pages</button>
+    <span id="endpaperMid" class="micro">Closed-book recall</span>
+    <span id="endpaperRight" class="micro endpaper-bar-right"></span>
   </div>
-  <div id="recallBody" class="endpaper-body"></div>
+  <div id="recallBody"></div>
 </section>
 
 <!-- Add Folder Dialog -->
@@ -977,7 +1007,7 @@
         <h2>Index a folder in place</h2>
         <div class="quiet-row-sub">Read-only scan — Folio never moves or renames your files.</div>
       </div>
-      <button id="closeScanBtn" class="btn-link" type="button" aria-label="Close">✕</button>
+      <button id="closeScanBtn" class="btn-quiet" type="button" aria-label="Close">✕</button>
     </div>
     <button id="scanMacBtn" class="folder-choice" type="button">
       <strong>Downloads &amp; Documents on this Mac</strong>
@@ -989,7 +1019,7 @@
     </button>
     <div class="path-row">
       <input id="customPathInput" type="text" placeholder="~/Downloads or /path/to/books">
-      <button id="scanCustomBtn" class="btn-ink" type="button">Index</button>
+      <button id="scanCustomBtn" class="btn-forest" type="button">Index</button>
     </div>
   </div>
 </div>
@@ -1001,9 +1031,11 @@ const state = {
   lib: null,
   topTab: 'library',
   shelf: 'all',
+  moodQuery: '',
   rec: null,
   reader: null,
   recallResult: null,
+  activeGapIdx: 0,
   recording: false,
   mediaRec: null,
   audioChunks: [],
@@ -1026,18 +1058,32 @@ function formatSavedPath(p) {
   return s.replace(/^\/Users\/[^/]+/, '~');
 }
 
+function shortShelfTag(b, isSelected) {
+  if (isSelected) return { label: 'Selected', selected: true };
+  if (b.needs_ocr && !b.ocr_done) return { label: 'Scan', selected: false };
+  const s = b.shelf || '';
+  if (s === 'cs_ml') return { label: 'CS & ML', selected: false };
+  if (s === 'math_eng') return { label: 'Math', selected: false };
+  if (s === 'languages') return { label: 'Lang', selected: false };
+  if (s === 'philosophy_mind') return { label: 'Mind', selected: false };
+  if (s === 'fiction_narrative') return { label: 'Story', selected: false };
+  return { label: 'Edition', selected: false };
+}
+
 function displayBookMeta(b) {
   const unrescued = Boolean(b.needs_ocr && !b.ocr_done);
   const rawScannerName = /^(camscanner|scan|img|document|untitled)/i.test(b.title || '');
   if (unrescued && rawScannerName) {
-    return { title: 'Untitled scan', sub: 'Identify via OCR', subClass: '', isScan: true };
+    return { title: 'Untitled scan', sub: 'Identify via OCR' };
   }
   return {
     title: b.title,
     sub: b.author || (unrescued ? 'Identify via OCR' : ''),
-    subClass: '',
-    isScan: unrescued,
   };
+}
+
+function stripLeadingChapterNum(title) {
+  return String(title || '').replace(/^\d+[.\s:\-–]+/, '').trim() || title;
 }
 
 function toast(msg, ms = 3600) {
@@ -1074,45 +1120,107 @@ function renderTopNav() {
   $('navNotes').classList.toggle('active', state.topTab === 'notes');
   const noteCount = lib?.recalls?.length || 0;
   $('navNotes').innerHTML = noteCount ? `Notes<span class="nav-count">${noteCount}</span>` : 'Notes';
-  $('deskPrompt').style.display = state.topTab === 'library' ? '' : 'none';
 }
 
-function renderRecommendation() {
-  const slot = $('recSlot');
-  const hasRec = state.topTab === 'library' && Boolean(state.rec?.picks?.length);
-  $('promptStarters').style.display = hasRec ? 'none' : '';
-  if (!hasRec) {
+function getHeroData() {
+  if (state.rec?.picks?.length) {
+    return {
+      matched: true,
+      top: state.rec.picks[0],
+      alts: state.rec.picks.slice(1, 3),
+    };
+  }
+  const feat = state.lib?.featured;
+  if (feat?.pick) {
+    return {
+      matched: false,
+      top: feat.pick,
+      alts: feat.alts || [],
+    };
+  }
+  return null;
+}
+
+function renderHero() {
+  const slot = $('heroSlot');
+  if (state.topTab !== 'library' || !state.lib) {
     slot.innerHTML = '';
     return;
   }
-  const top = state.rec.picks[0];
-  const alts = state.rec.picks.slice(1, 3);
+  const hero = getHeroData();
+  if (!hero) {
+    slot.innerHTML = '';
+    return;
+  }
+  const { matched, top, alts } = hero;
+  const cleanTitle = stripLeadingChapterNum(top.title);
+  const bookObj = state.lib.books.find((b) => b.id === top.book_id);
+  const chCount = bookObj?.chapter_count || state.lib.featured?.chapter_count || 0;
+
   slot.innerHTML = `
-    <article class="broadsheet-pick ${alts.length ? '' : 'no-alts'}" aria-label="Recommended chapter">
-      <img class="pick-cover" src="${top.cover_url}" alt="${esc(top.book_title)}">
-      <div class="pick-main">
-        <div class="kicker sienna">${top.est_min} min read · pp. ${top.start_page}–${top.end_page} · ${esc(top.book_title)}</div>
-        <h2 class="pick-title">${esc(top.title)}</h2>
-        <p class="pick-excerpt">${esc(top.snippet || '')}</p>
-        <div class="pick-actions">
-          <button type="button" class="btn-ink" data-open-ch="${esc(top.id)}" data-book="${esc(top.book_id)}">Open to p. ${top.start_page} →</button>
-          <button type="button" class="btn-link underlined" data-open-book="${esc(top.book_id)}">All chapters</button>
-          <button type="button" class="btn-link" id="dismissRecBtn">Clear</button>
+    <section class="hero-spread ${alts.length ? '' : 'no-alts'}" aria-label="${matched ? 'Matched chapter' : 'Ready on your shelf'}">
+      <div>
+        <div class="mood-wrap">
+          <form id="promptForm" class="intent-inline ${state.moodQuery ? 'has-value' : ''}">
+            <span class="micro">Mood</span>
+            <input id="promptInput" type="text" value="${esc(state.moodQuery)}" placeholder="20 min, tired, RLHF or Stoicism…" autocomplete="off" aria-label="What do you feel like reading?">
+            <button id="promptBtn" class="intent-go" type="submit">${matched ? 'Update ↵' : 'Find chapter ↵'}</button>
+          </form>
+          ${!matched ? `
+            <div class="mood-starters">
+              <button type="button" class="starter-btn" data-hint="15 minutes, tired, want a calm story or philosophy chapter">Unwind · 15m</button>
+              <button type="button" class="starter-btn" data-hint="20 minutes, tired, clear intuition on RLHF and reward hacking">Intuition on RLHF</button>
+              <button type="button" class="starter-btn" data-hint="15 minutes, why side projects stall and how to finish">Finish stalled work</button>
+            </div>` : ''}
+        </div>
+        <div class="micro ${matched ? 'forest' : ''} hero-kicker">
+          ${matched ? 'Matched chapter' : 'On your desk'} · ${esc(top.book_title)}
+        </div>
+        <h1 class="hero-title">${esc(cleanTitle)}</h1>
+        <p class="hero-lead">Chapter ${top.idx || 1} · ${top.est_min} min read · pp. ${top.start_page}–${top.end_page}${top.snippet ? ` — ${esc(top.snippet)}` : ''}</p>
+        <div class="hero-btns">
+          <button type="button" class="btn-forest" data-open-ch="${esc(top.id)}" data-book="${esc(top.book_id)}">Open chapter · p. ${top.start_page} →</button>
+          <button type="button" class="btn-quiet underlined" data-open-book="${esc(top.book_id)}">${chCount ? `All ${chCount} chapters` : 'All chapters'}</button>
+          ${matched ? `<button type="button" class="btn-quiet" id="clearMoodBtn">Reset</button>` : ''}
         </div>
       </div>
+
+      <button type="button" class="studio-book" data-open-book="${esc(top.book_id)}" aria-label="Open ${esc(top.book_title)} chapters">
+        <img src="${top.cover_url}" alt="${esc(top.book_title)}">
+      </button>
+
       ${alts.length ? `
-        <aside class="pick-alts">
-          <div class="kicker">Also fits tonight</div>
+        <aside class="companion-col">
+          <div class="micro forest">${matched ? 'Also fits tonight' : 'More in this edition'}</div>
           ${alts.map((a) => `
-            <button type="button" class="alt-row" data-open-ch="${esc(a.id)}" data-book="${esc(a.book_id)}">
-              <span class="alt-row-title">${esc(a.title)}</span>
-              <span class="alt-row-meta">${a.est_min} min · pp. ${a.start_page}–${a.end_page}${a.book_title !== top.book_title ? ` · ${esc(a.book_title)}` : ''}</span>
+            <button type="button" class="comp-item" data-open-ch="${esc(a.id)}" data-book="${esc(a.book_id)}">
+              <span class="comp-num">Ch. ${String(a.idx || 1).padStart(2, '0')}</span>
+              <span class="comp-t">${esc(stripLeadingChapterNum(a.title))}</span>
+              <span class="comp-m">${a.est_min} min · pp. ${a.start_page}–${a.end_page}${a.book_title !== top.book_title ? ` · ${esc(a.book_title)}` : ''}</span>
             </button>
           `).join('')}
         </aside>` : ''}
-    </article>`;
+    </section>`;
 
-  $('dismissRecBtn')?.addEventListener('click', () => { state.rec = null; renderRecommendation(); });
+  $('promptForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    runRecommend($('promptInput').value);
+  });
+  $('promptInput')?.addEventListener('input', (e) => {
+    state.moodQuery = e.target.value;
+    $('promptForm')?.classList.toggle('has-value', state.moodQuery.trim().length > 0);
+  });
+  slot.querySelectorAll('[data-hint]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.moodQuery = b.dataset.hint;
+      runRecommend(b.dataset.hint);
+    });
+  });
+  $('clearMoodBtn')?.addEventListener('click', () => {
+    state.rec = null;
+    state.moodQuery = '';
+    render();
+  });
   bindOpeners(slot);
 }
 
@@ -1125,15 +1233,15 @@ function renderContent() {
     if (!lib.recalls.length) {
       slot.innerHTML = `
         <div style="max-width:540px;padding:48px 0;">
-          <div class="kicker">Reading memory</div>
-          <h2 style="font:400 34px/1.15 var(--display);margin:8px 0 10px;">Your notes begin with one chapter</h2>
-          <p style="font:400 16px/1.65 var(--serif);color:var(--ink-2);margin:0;">Finish any chapter and explain what stayed with you. Each recall saves as plain Markdown in ${esc(formatSavedPath(lib.memory_dir))}.</p>
+          <div class="micro forest">Reading memory</div>
+          <h2 style="font:400 32px/1.15 var(--serif);margin:8px 0 10px;">Your notes begin with one chapter</h2>
+          <p style="color:var(--ink-2);margin:0;">Finish any chapter and explain what stayed with you. Each recall saves automatically as plain Markdown in ${esc(formatSavedPath(lib.memory_dir))}.</p>
         </div>`;
       return;
     }
     slot.innerHTML = `
-      <div class="quiet-list" style="padding-top:24px;">
-        <div class="kicker" style="margin-bottom:8px;">Filed in ${esc(formatSavedPath(lib.memory_dir))}</div>
+      <div class="quiet-list" style="padding-top:26px;">
+        <div class="micro forest" style="margin-bottom:8px;">Filed in ${esc(formatSavedPath(lib.memory_dir))}</div>
         ${lib.recalls.map((r) => `
           <article class="note-entry">
             <div class="note-head">
@@ -1142,8 +1250,8 @@ function renderContent() {
             </div>
             <p class="note-quote">“${esc(r.transcript)}”</p>
             ${(r.missed || []).length ? `
-              <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;">
-                ${r.missed.map((m) => `<button type="button" class="peek-link" data-jump-book="${esc(r.book_id)}" data-jump-ch="${esc(r.chapter_id)}" data-jump-page="${m.page}">Peek p. ${m.page} ↗ ${esc(m.lead || (m.point || '').slice(0, 42))}</button>`).join('')}
+              <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+                ${r.missed.map((m) => `<button type="button" class="peek-link" data-jump-book="${esc(r.book_id)}" data-jump-ch="${esc(r.chapter_id)}" data-jump-page="${m.page}">p. ${m.page} ↗ ${esc(m.lead || (m.point || '').slice(0, 42))}</button>`).join('')}
               </div>` : ''}
           </article>
         `).join('')}
@@ -1154,8 +1262,9 @@ function renderContent() {
     return;
   }
 
+  const heroBookId = getHeroData()?.top?.book_id || null;
   const tabs = [
-    { key: 'all', label: 'All books' },
+    { key: 'all', label: `All editions (${lib.books.length})` },
     ...lib.shelves.map((s) => ({ key: `shelf:${s.id}`, label: s.label })),
   ];
   const aux = [];
@@ -1164,12 +1273,12 @@ function renderContent() {
   if (lib.duplicates.length) aux.push({ key: 'duplicates', label: `${lib.duplicates.length} duplicate${lib.duplicates.length > 1 ? 's' : ''}` });
 
   const shelfBar = `
-    <div class="shelf-bar">
-      <div class="shelf-tabs">
-        ${tabs.map((t) => `<button type="button" class="shelf-tab ${state.shelf === t.key ? 'active' : ''}" data-shelf="${esc(t.key)}">${esc(t.label)}</button>`).join('')}
+    <div class="cat-bar">
+      <div class="cat-filters">
+        ${tabs.map((t) => `<button type="button" class="cat-tab ${state.shelf === t.key ? 'active' : ''}" data-shelf="${esc(t.key)}">${esc(t.label)}</button>`).join('')}
       </div>
       ${aux.length ? `
-        <div class="shelf-aux">
+        <div class="cat-aux">
           ${aux.map((a) => `<button type="button" class="aux-link ${state.shelf === a.key ? 'active' : ''}" data-shelf="${esc(a.key)}">${esc(a.label)}</button>`).join('')}
         </div>` : ''}
     </div>`;
@@ -1211,7 +1320,7 @@ function renderContent() {
               <div class="quiet-row-title">${esc(d.chapter_title)}</div>
               <div class="quiet-row-sub">${esc(d.book_title)} · pp. ${d.start_page}–${d.end_page}</div>
             </div>
-            <button type="button" class="btn-ink" data-open-ch="${esc(d.chapter_id)}" data-book="${esc(d.book_id)}">Review</button>
+            <button type="button" class="btn-forest" data-open-ch="${esc(d.chapter_id)}" data-book="${esc(d.book_id)}">Review</button>
           </div>
         `).join('')}
       </div>`;
@@ -1220,23 +1329,27 @@ function renderContent() {
       ? lib.books.filter((b) => b.shelf === state.shelf.slice(6))
       : lib.books;
     bodyHtml = `
-      <div class="gallery">
-        ${books.map((b) => {
+      <div class="cat-grid">
+        ${books.map((b, idx) => {
           const dm = displayBookMeta(b);
+          const tag = shortShelfTag(b, b.id === heroBookId);
           return `
-            <button type="button" class="book-card" data-open-book="${esc(b.id)}">
-              <div class="book-cover-frame">
-                <img src="${b.cover_url}" alt="${esc(dm.title)}" loading="lazy">
-                ${dm.isScan ? `<span class="scan-badge">Scan · OCR</span>` : ''}
+            <button type="button" class="cat-card" data-open-book="${esc(b.id)}">
+              <div class="cat-head">
+                <span class="cat-idx">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="cat-tag ${tag.selected ? 'selected' : ''}">${esc(tag.label)}</span>
               </div>
-              <div class="book-title">${esc(dm.title)}</div>
-              ${dm.sub ? `<div class="book-sub ${dm.subClass}">${esc(dm.sub)}</div>` : ''}
+              <div class="cat-frame">
+                <img src="${b.cover_url}" alt="${esc(dm.title)}" loading="lazy">
+              </div>
+              <div class="cat-title">${esc(dm.title)}</div>
+              ${dm.sub ? `<div class="cat-author">${esc(dm.sub)}</div>` : ''}
             </button>`;
         }).join('')}
       </div>`;
   }
 
-  slot.innerHTML = shelfBar + bodyHtml;
+  slot.innerHTML = `<section class="catalog" aria-label="Library catalog">${shelfBar}${bodyHtml}</section>`;
   slot.querySelectorAll('[data-shelf]').forEach((b) => {
     b.addEventListener('click', () => { state.shelf = b.dataset.shelf; renderContent(); });
   });
@@ -1266,8 +1379,9 @@ function bindOpeners(root) {
 async function runRecommend(query) {
   const q = query.trim();
   if (q.length < 2) return;
-  $('promptBtn').disabled = true;
-  $('promptBtn').textContent = 'Finding…';
+  state.moodQuery = q;
+  const btn = $('promptBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Finding…'; }
   try {
     state.rec = await api('/api/recommend', {
       method: 'POST',
@@ -1278,9 +1392,7 @@ async function runRecommend(query) {
     render();
   } catch (err) {
     toast(err.message);
-  } finally {
-    $('promptBtn').disabled = false;
-    $('promptBtn').textContent = 'Find chapter →';
+    if (btn) { btn.disabled = false; btn.textContent = 'Update ↵'; }
   }
 }
 
@@ -1294,7 +1406,7 @@ async function openDrawer(bookId) {
         <h2 class="drawer-title">${esc(dm.title)}</h2>
         <div class="drawer-sub">${esc(book.author || book.shelf_label)} · ${book.pages} pages</div>
       </div>
-      <button type="button" class="btn-link" id="closeDrawerBtn" aria-label="Close">✕</button>`;
+      <button type="button" class="btn-quiet" id="closeDrawerBtn" aria-label="Close">✕</button>`;
     $('drawerList').innerHTML = book.chapters.map((c) => `
       <button type="button" class="ch-item" data-open-ch="${esc(c.id)}" data-book="${esc(book.id)}">
         <div>
@@ -1306,9 +1418,9 @@ async function openDrawer(bookId) {
     `).join('');
     $('drawerFoot').innerHTML = `
       ${book.needs_ocr && !book.ocr_done
-        ? `<button type="button" class="btn-ink" id="rescueScanBtn">Identify scan via Document AI</button>`
+        ? `<button type="button" class="btn-forest" id="rescueScanBtn">Identify scan via Document AI</button>`
         : `<span class="drawer-sub">${book.chapters.length} chapters</span>`}
-      <button type="button" class="btn-link" id="hideBookBtn">Not a book</button>`;
+      <button type="button" class="btn-quiet" id="hideBookBtn">Not a book</button>`;
 
     $('drawerScrim').classList.add('open');
     $('closeDrawerBtn').addEventListener('click', closeDrawer);
@@ -1346,7 +1458,7 @@ async function openDrawer(bookId) {
 
 function closeDrawer() { $('drawerScrim').classList.remove('open'); }
 
-/* ---------------- VIEW 2: QUIET READING ROOM ---------------- */
+/* ---------------- VIEW 2: CALM ALABASTER READING ROOM ---------------- */
 async function openChapter(bookId, chapterId, jumpPage = null) {
   closeDrawer();
   closeRecall();
@@ -1388,10 +1500,10 @@ function renderReader() {
       headnoteHtml = `
         <section class="headnote" aria-label="Chapter headnote">
           <div class="headnote-top">
-            <span class="kicker sienna">Previously in this book</span>
-            <button type="button" class="btn-link" id="hideHeadnoteBtn">Hide</button>
+            <span class="micro forest">Previously in this book</span>
+            <button type="button" class="btn-quiet" id="hideHeadnoteBtn">Hide</button>
           </div>
-          <p class="beat-line">Preparing brief headnote…</p>
+          <p class="beat-line"><span class="beat-num">…</span><span>Preparing brief headnote…</span></p>
         </section>`;
     } else {
       const beats = (r.contextData.beats && r.contextData.beats.length)
@@ -1400,13 +1512,14 @@ function renderReader() {
       headnoteHtml = `
         <section class="headnote" aria-label="Chapter headnote">
           <div class="headnote-top">
-            <span class="kicker sienna">Previously in this book</span>
-            <button type="button" class="btn-link" id="hideHeadnoteBtn">Hide</button>
+            <span class="micro forest">Previously in this book</span>
+            <button type="button" class="btn-quiet" id="hideHeadnoteBtn">Hide</button>
           </div>
           <div class="headnote-beats">
-            ${beats.map((b) => `
+            ${beats.map((b, i) => `
               <p class="beat-line">
-                ${b.lead ? `<span class="beat-lead">${esc(b.lead)}</span> — ` : ''}${esc(b.body)}
+                <span class="beat-num">${String(i + 1).padStart(2, '0')}</span>
+                <span>${b.lead ? `<span class="beat-lead">${esc(b.lead)}</span> — ` : ''}${esc(b.body)}</span>
               </p>
             `).join('')}
           </div>
@@ -1430,10 +1543,10 @@ function renderReader() {
     ? `
       <footer class="chapter-colophon">
         <div>
-          <div class="kicker sienna">End of chapter</div>
+          <div class="micro forest">End of chapter</div>
           <div class="colophon-copy">Close the book and explain what stayed with you.</div>
         </div>
-        <button type="button" class="btn-ink" id="endRecallBtn">Begin 60s recall →</button>
+        <button type="button" class="btn-forest" id="endRecallBtn">Begin 60s recall →</button>
       </footer>`
     : '';
 
@@ -1476,10 +1589,11 @@ async function toggleContext() {
   }
 }
 
-/* ---------------- VIEW 3: FULL-PLANE ARCHIVAL ENDPAPER ---------------- */
+/* ---------------- VIEW 3: PORCELAIN FOLIO RECALL + 1:1 CLIPPING ---------------- */
 function openRecall() {
   if (!state.reader) return;
   state.recallResult = null;
+  state.activeGapIdx = 0;
   $('recallEndpaper').classList.add('open');
   renderRecall();
   setTimeout(() => $('recallText')?.focus(), 40);
@@ -1495,21 +1609,24 @@ function renderRecall() {
   if (!r) return;
   const ch = r.chapter;
   const res = state.recallResult;
-  $('endpaperFolio').textContent = `${r.book.title} · pp. ${ch.start_page}–${ch.end_page}`;
   $('endpaperBackBtn').textContent = `← Back to p. ${r.page}`;
+  $('endpaperMid').textContent = `Closed-book recall · Chapter ${ch.idx || 1}`;
+  $('endpaperRight').textContent = r.book.title;
 
   if (!res) {
     $('recallBody').innerHTML = `
-      <div class="kicker sienna">Closed-book recall</div>
-      <h1 class="endpaper-heading">Close the book. What stayed with you?</h1>
-      <div class="endpaper-sub">${esc(ch.title)}</div>
-      <textarea id="recallText" class="recall-pad" placeholder="Write two or three sentences from memory, or speak aloud…"></textarea>
-      <div class="endpaper-actions">
-        <button type="button" id="micBtn" class="mic-btn ${state.recording ? 'recording' : ''}">
-          <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span id="micLbl">${state.recording ? 'Stop recording' : 'Speak aloud'}</span>
-        </button>
-        <button type="button" class="btn-ink" id="gradeRecallBtn">Check recall →</button>
+      <div class="recall-input-wrap">
+        <div class="micro forest">Closed-book recall</div>
+        <h1 class="recall-h1">Close the book. What stayed with you?</h1>
+        <div class="recall-sub">${esc(ch.title)} · pp. ${ch.start_page}–${ch.end_page}</div>
+        <textarea id="recallText" class="recall-pad" placeholder="Write two or three sentences from memory, or speak aloud…"></textarea>
+        <div class="recall-actions">
+          <button type="button" id="micBtn" class="mic-btn ${state.recording ? 'recording' : ''}">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+            <span id="micLbl">${state.recording ? 'Stop recording' : 'Speak aloud'}</span>
+          </button>
+          <button type="button" class="btn-forest" id="gradeRecallBtn">Check recall →</button>
+        </div>
       </div>`;
     $('micBtn').addEventListener('click', toggleRec);
     $('gradeRecallBtn').addEventListener('click', submitRecall);
@@ -1518,62 +1635,104 @@ function renderRecall() {
 
   const filledPips = Math.max(1, Math.min(4, Math.round(Number(res.depth_score || 0))));
   const warn = res.depth_score < 2.0 || res.has_misconception;
-  const headline = res.headline || 'You caught the core idea. One sharp nuance remains.';
-  const missed = res.missed || [];
+  const headline = res.headline || 'You got the core idea; one sharp nuance slipped.';
   const nailed = res.nailed || [];
+  const missed = res.missed || [];
+  if (state.activeGapIdx >= missed.length) state.activeGapIdx = 0;
+  const activeGap = missed[state.activeGapIdx] || null;
+
+  // Compute smooth vertical crop offset so the highlighted passage lands in the upper-middle sweet spot of the 1:1 frame
+  let offsetPct = 0;
+  if (activeGap) {
+    const fy = Number(activeGap.focus_y ?? 15);
+    offsetPct = Math.max(0, Math.min(58, fy - 14));
+  }
+
+  const pageImgUrl = activeGap
+    ? `/api/books/${encodeURIComponent(r.book.id)}/page/${activeGap.page}?dpi=185`
+    : '';
+  const rects = activeGap?.rects || [];
 
   $('recallBody').innerHTML = `
-    <div class="kicker sienna">Recall note · ${esc(ch.title)}</div>
-    <h1 class="endpaper-heading">${esc(headline)}</h1>
+    <div class="recall-split ${activeGap ? '' : 'single-col'}">
+      <section class="rec-left">
+        <div class="micro forest">Recall note</div>
+        <h1 class="recall-h1">${esc(headline)}</h1>
 
-    ${nailed.length ? `
-      <section class="stuck-band" aria-label="What stuck">
-        <div class="kicker">What stuck</div>
-        <div class="stuck-list">
-          ${nailed.map((n) => `<span class="stuck-item"><span class="stuck-tick">✓</span>${esc(n)}</span>`).join('')}
-        </div>
-      </section>` : ''}
+        ${nailed.length ? `
+          <div class="rec-stuck" aria-label="What stuck">
+            <span class="micro">Stuck</span>
+            ${nailed.map((n) => `<span class="rec-tick"><b>✓</b>${esc(n)}</span>`).join('')}
+          </div>` : ''}
 
-    ${missed.length ? `
-      <section class="blindspot-section" aria-label="The blind spot">
-        <div class="kicker sienna">${missed.length === 1 ? 'The blind spot' : 'What slipped past'}</div>
-        ${missed.map((m) => `
-          <article class="blindspot-item">
-            <div class="blindspot-head">
-              <h2 class="blindspot-lead">${esc(m.lead || 'Missed nuance')}</h2>
-              <button type="button" class="peek-link" data-jump-back="${m.page}">Peek p. ${m.page} ↗</button>
+        ${missed.length ? `
+          <div class="rec-list" aria-label="What slipped past">
+            <div class="micro forest">${missed.length > 1 ? 'Select a gap to inspect the printed passage' : 'What slipped past'}</div>
+            ${missed.map((m, idx) => `
+              <button type="button" class="rec-row ${idx === state.activeGapIdx ? 'active' : ''}" data-select-gap="${idx}">
+                <span class="rec-num">${String(idx + 1).padStart(2, '0')}</span>
+                <div class="rec-body">
+                  <div class="rec-top">
+                    <span class="rec-lead">${esc(m.lead || 'Missed nuance')}</span>
+                    <span class="rec-pg">p. ${m.page} →</span>
+                  </div>
+                  <div class="rec-desc">${esc(m.point || '')}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>` : ''}
+
+        <footer class="rec-foot">
+          <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);" title="Saved to ${esc(formatSavedPath(res.md_path))}">
+            <span class="pips" aria-label="Retention ${filledPips} of 4">
+              ${[1, 2, 3, 4].map((i) => `<span class="pip ${i <= filledPips ? (warn ? 'warn' : 'on') : ''}"></span>`).join('')}
+            </span>
+            <span>Filed to Notes · Review in ${res.next_review_days}d</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <button type="button" class="btn-quiet underlined" id="tryAgainBtn">Try again</button>
+            <button type="button" class="btn-forest" id="doneRecallBtn">Return to library →</button>
+          </div>
+        </footer>
+      </section>
+
+      ${activeGap ? `
+        <section class="clipping-col" aria-label="Direct passage clipping">
+          <div class="clipping-meta">
+            <span class="micro">Direct passage clipping · Page ${activeGap.page}</span>
+            <button type="button" class="btn-quiet underlined" id="openFullPageBtn" data-jump-back="${activeGap.page}">Open full page ↗</button>
+          </div>
+          <div class="clipping-frame">
+            <div class="clipping-inner" style="transform: translateY(-${offsetPct}%);">
+              <img class="clip-img" src="${pageImgUrl}" alt="Page ${activeGap.page} source passage">
+              ${rects.length ? `<span class="clip-nib" style="top:${rects[0].y}%;">p. ${activeGap.page}</span>` : ''}
+              ${rects.map((rc) => `<div class="clip-hl" style="left:${rc.x}%;top:${rc.y}%;width:${rc.w}%;height:${rc.h}%;"></div>`).join('')}
             </div>
-            ${m.point ? `<p class="blindspot-note">${esc(m.point)}</p>` : ''}
-            ${m.quote ? `<blockquote class="blindspot-quote">“${esc(m.quote)}”</blockquote>` : ''}
-          </article>
-        `).join('')}
-      </section>` : ''}
-
-    <footer class="endpaper-colophon">
-      <div class="retention-meta" title="Saved to ${esc(formatSavedPath(res.md_path))}">
-        <span class="pips" aria-label="Retention ${filledPips} of 4">
-          ${[1, 2, 3, 4].map((i) => `<span class="pip ${i <= filledPips ? (warn ? 'warn' : 'on') : ''}"></span>`).join('')}
-        </span>
-        <span>Filed to Notes · Review in ${res.next_review_days}d</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:18px;">
-        <button type="button" class="btn-link underlined" id="tryAgainBtn">Try again</button>
-        <button type="button" class="btn-ink" id="doneRecallBtn">Return to library →</button>
-      </div>
-    </footer>`;
+          </div>
+          ${!rects.length && activeGap.quote ? `<div class="clip-fallback-quote">“${esc(activeGap.quote)}”</div>` : ''}
+          <div class="clipping-caption">
+            <span>1:1 printed text verified from local PDF</span>
+            <span>${missed.length > 1 ? 'Switch items on left to compare passages' : `Page ${activeGap.page} of ${r.book.pages}`}</span>
+          </div>
+        </section>` : ''}
+    </div>`;
 
   $('tryAgainBtn').addEventListener('click', () => { state.recallResult = null; renderRecall(); });
   $('doneRecallBtn').addEventListener('click', () => { closeRecall(); closeReader(); render(); });
-  $('recallBody').querySelectorAll('[data-jump-back]').forEach((b) => {
+  $('recallBody').querySelectorAll('[data-select-gap]').forEach((b) => {
     b.addEventListener('click', () => {
-      const p = Number(b.dataset.jumpBack);
-      closeRecall();
-      if (state.reader) {
-        state.reader.page = Math.max(state.reader.chapter.start_page, Math.min(state.reader.chapter.end_page, p));
-        state.reader.mode = 'pdf';
-        renderReader();
-      }
+      state.activeGapIdx = Number(b.dataset.selectGap);
+      renderRecall();
     });
+  });
+  $('openFullPageBtn')?.addEventListener('click', (e) => {
+    const p = Number(e.currentTarget.dataset.jumpBack);
+    closeRecall();
+    if (state.reader) {
+      state.reader.page = Math.max(state.reader.chapter.start_page, Math.min(state.reader.chapter.end_page, p));
+      state.reader.mode = 'pdf';
+      renderReader();
+    }
   });
 }
 
@@ -1591,7 +1750,6 @@ async function toggleRec() {
       const blob = new Blob(state.audioChunks, { type: rec.mimeType || 'audio/webm' });
       const fd = new FormData();
       fd.append('file', blob, 'recall.webm');
-      // Pass chapter key_terms silently to Sarvam Dictate for accurate technical transcription
       fd.append('vocab_json', JSON.stringify(state.reader?.contextData?.key_terms || []));
       if ($('micLbl')) $('micLbl').textContent = 'Transcribing…';
       try {
@@ -1636,6 +1794,7 @@ async function submitRecall() {
     });
     state.lib = res.library;
     state.recallResult = res;
+    state.activeGapIdx = 0;
     renderRecall();
   } catch (err) {
     toast(err.message);
@@ -1655,6 +1814,7 @@ async function runScan(payload) {
     });
     state.lib = res;
     state.rec = null;
+    state.moodQuery = '';
     state.topTab = 'library';
     state.shelf = 'all';
     const st = res.scan_stats;
@@ -1667,7 +1827,7 @@ async function runScan(payload) {
 
 function render() {
   renderTopNav();
-  renderRecommendation();
+  renderHero();
   renderContent();
 }
 
@@ -1682,17 +1842,6 @@ $('scanDemoBtn').addEventListener('click', () => runScan({ preset: 'demo', clear
 $('scanCustomBtn').addEventListener('click', () => {
   const v = $('customPathInput').value.trim();
   if (v) runScan({ preset: 'custom', folders: [v], clear_existing: true, max_files: 45, min_pages: 8 });
-});
-$('promptForm').addEventListener('submit', (e) => { e.preventDefault(); runRecommend($('promptInput').value); });
-$('promptInput').addEventListener('input', () => {
-  $('promptForm').classList.toggle('has-value', $('promptInput').value.trim().length > 0);
-});
-document.querySelectorAll('[data-hint]').forEach((b) => {
-  b.addEventListener('click', () => {
-    $('promptInput').value = b.dataset.hint;
-    $('promptForm').classList.add('has-value');
-    runRecommend(b.dataset.hint);
-  });
 });
 
 $('drawerScrim').addEventListener('click', (e) => { if (e.target === $('drawerScrim')) closeDrawer(); });
@@ -1710,9 +1859,9 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (state.reader) closeReader();
     state.topTab = 'library';
-    renderTopNav();
-    $('promptInput').focus();
-    $('promptInput').select();
+    render();
+    $('promptInput')?.focus();
+    $('promptInput')?.select();
     return;
   }
   if (e.key === 'Escape') {

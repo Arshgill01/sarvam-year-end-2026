@@ -1,4 +1,4 @@
-"""Playwright E2E browser verification + wide/narrow captures for Folio v3 Editorial Broadsheet & Endpaper."""
+"""Playwright E2E browser verification + wide/narrow captures for Folio v4 (Option C Porcelain Gallery + 1:1 Clipping)."""
 from __future__ import annotations
 
 import os
@@ -56,38 +56,48 @@ def main() -> None:
                 page.on("pageerror", lambda err: page_errors.append(str(err)))
 
                 page.goto(BASE_URL, wait_until="networkidle")
-                page.wait_for_selector(".book-card", timeout=15000)
+                page.wait_for_selector(".cat-card", timeout=15000)
                 page.wait_for_timeout(450)
                 assert not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), "Desktop horizontal overflow"
 
-                # Frame 1: Broadsheet Desk + 6-book balanced shelf
-                page.screenshot(path=str(CAP_DIR / "folio_v3_01_shelf.png"))
+                # Frame 1: Initial Porcelain Gallery + Default Featured Hero + 6-book numbered catalog
+                page.screenshot(path=str(CAP_DIR / "folio_v4_01_shelf.png"))
 
-                # Run recommendation -> Unboxed Broadsheet Feature Spread
+                # Run mood recommendation -> Hero Spread updates to matched RLHF chapter
                 page.fill("#promptInput", "20 minutes, tired, clear intuition on RLHF and reward hacking")
                 page.click("#promptBtn")
-                page.wait_for_selector(".broadsheet-pick", timeout=20000)
-                page.screenshot(path=str(CAP_DIR / "folio_v3_02_recommend.png"))
+                page.wait_for_selector("#clearMoodBtn", timeout=20000)
+                page.wait_for_timeout(250)
+                page.screenshot(path=str(CAP_DIR / "folio_v4_02_recommend.png"))
 
-                # Open recommended chapter into Quiet Reading Room + toggle Inline Editorial Headnote
-                page.click('.broadsheet-pick [data-open-ch]')
+                # Open matched chapter into Calm Alabaster Reading Room + Borderless Headnote
+                page.click('.hero-btns [data-open-ch]')
                 page.wait_for_selector(".page-sheet", timeout=10000)
                 page.wait_for_function("document.querySelector('.page-sheet')?.complete && document.querySelector('.page-sheet')?.naturalWidth > 0")
                 page.click("#contextBtn")
                 page.wait_for_selector(".headnote-beats .beat-line", timeout=20000)
-                page.screenshot(path=str(CAP_DIR / "folio_v3_03_reader.png"))
+                page.screenshot(path=str(CAP_DIR / "folio_v4_03_reader.png"))
 
-                # Close book onto Full-Plane Archival Endpaper + capture input + grade recall
+                # Close book onto Porcelain Recall Input + grade recall + verify 1:1 highlighted PDF clipping
                 page.click("#finishRecallBtn")
                 page.wait_for_selector("#recallText")
-                page.screenshot(path=str(CAP_DIR / "folio_v3_04a_recall_input.png"))
+                page.screenshot(path=str(CAP_DIR / "folio_v4_04a_recall_input.png"))
                 page.fill(
                     "#recallText",
                     "RLHF uses pairwise human preferences to train a reward model and adds a KL penalty so the policy does not game the proxy reward.",
                 )
                 page.click("#gradeRecallBtn")
-                page.wait_for_selector(".endpaper-colophon", timeout=35000)
-                page.screenshot(path=str(CAP_DIR / "folio_v3_04_recall.png"))
+                page.wait_for_selector(".rec-foot", timeout=35000)
+                # Wait for 1:1 clipping PDF image if present
+                if page.locator(".clip-img").count() > 0:
+                    page.wait_for_function("document.querySelector('.clip-img')?.complete && document.querySelector('.clip-img')?.naturalWidth > 0")
+                page.wait_for_timeout(250)
+                page.screenshot(path=str(CAP_DIR / "folio_v4_04_recall.png"))
+
+                # If a second missed item exists, verify clicking switches the clipping cleanly
+                if page.locator('[data-select-gap="1"]').count() > 0:
+                    page.click('[data-select-gap="1"]')
+                    page.wait_for_timeout(250)
                 page.click("#doneRecallBtn")
 
                 # Verify filtered items audit view
@@ -99,16 +109,16 @@ def main() -> None:
                 mob.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
                 mob.on("pageerror", lambda err: page_errors.append(str(err)))
                 mob.goto(BASE_URL, wait_until="networkidle")
-                mob.wait_for_selector(".book-card", timeout=15000)
+                mob.wait_for_selector(".cat-card", timeout=15000)
                 mob.wait_for_timeout(350)
                 assert not mob.evaluate("document.documentElement.scrollWidth > window.innerWidth"), "Mobile horizontal overflow"
-                mob.screenshot(path=str(CAP_DIR / "folio_v3_05_mobile.png"))
+                mob.screenshot(path=str(CAP_DIR / "folio_v4_05_mobile.png"))
 
                 browser.close()
 
             assert not console_errors, f"Console errors: {console_errors}"
             assert not page_errors, f"Page errors: {page_errors}"
-            print(f"Folio v3 UI E2E PASSED (1440x960 + 390x844, 0 console errors). Captures in {CAP_DIR}")
+            print(f"Folio v4 UI E2E PASSED (1440x960 + 390x844, 0 console errors). Captures in {CAP_DIR}")
         finally:
             proc.terminate()
             try:

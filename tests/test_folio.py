@@ -35,6 +35,7 @@ def test_initial_library_scan_separates_books_decoys_and_duplicates(isolated_cli
     assert len(data["books"]) == 6
     assert len(data["filtered"]) == 3
     assert len(data["duplicates"]) == 1
+    assert data["featured"] and data["featured"]["pick"]["book_title"]
 
     # Verify real page-1 cover image serves cleanly
     first_book = data["books"][0]
@@ -83,6 +84,8 @@ def test_recommend_chapter_recap_reflow_and_recall_markdown_export(isolated_clie
     body = ev.json()
     assert 0.0 <= body["depth_score"] <= 4.0
     assert body["next_review_days"] >= 1
+    assert body["missed"] and isinstance(body["missed"][0].get("rects"), list)
+    assert len(body["missed"][0]["rects"]) >= 1
     md_path = Path(body["md_path"])
     assert md_path.is_file()
     md_text = md_path.read_text(encoding="utf-8")

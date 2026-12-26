@@ -794,12 +794,53 @@ class LibraryStore:
             rec["nailed"] = json.loads(rec.pop("nailed_json", "[]"))
             rec["missed"] = json.loads(rec.pop("missed_json", "[]"))
 
+        # Pick a clean default featured chapter for the Gallery Hero Spread (most recently opened, or richest digital book)
+        featured: dict[str, Any] | None = None
+        if books:
+            cand_books = sorted(
+                books,
+                key=lambda b: (
+                    1 if not (b.get("needs_ocr") and not b.get("ocr_done")) else 0,
+                    1 if b.get("last_opened_at") else 0,
+                    b.get("last_opened_at") or "",
+                    int(b.get("chapter_count") or 0),
+                ),
+                reverse=True,
+            )
+            with self._conn() as con:
+                for fb in cand_books[:4]:
+                    f_chs = [
+                        dict(c)
+                        for c in con.execute(
+                            "SELECT * FROM chapters WHERE book_id = ? ORDER BY idx ASC",
+                            (fb["id"],),
+                        ).fetchall()
+                    ]
+                    if f_chs:
+                        pick = f_chs[0]
+                        pick["book_title"] = fb["title"]
+                        pick["author"] = fb["author"]
+                        pick["cover_url"] = fb["cover_url"]
+                        pick["shelf_label"] = fb["shelf_label"]
+                        alts = []
+                        for a in f_chs[1:3]:
+                            a["book_title"] = fb["title"]
+                            a["cover_url"] = fb["cover_url"]
+                            alts.append(a)
+                        featured = {
+                            "pick": pick,
+                            "alts": alts,
+                            "chapter_count": len(f_chs),
+                        }
+                        break
+
         return {
             "books": books,
             "filtered": filtered,
             "duplicates": duplicates,
             "due": due_rows,
             "recalls": recent_recalls,
+            "featured": featured,
             "shelves": [
                 {"id": k, "label": sv.SHELF_LABELS.get(k, k), "count": v}
                 for k, v in sorted(shelves.items(), key=lambda kv: kv[1], reverse=True)
@@ -874,30 +915,30 @@ class LibraryStore:
         chapter: dict[str, Any],
         raw_quote: str,
         claimed_page: int,
-    ) -> tuple[str, int]:
-        """Verify quote against actual chapter PDF pages so Peek p. N and punctuation are 100% exact."""
+    ) -> tuple[str, int, list[dict[str, float]], float]:
+        """Verify quote against actual PDF pages and return (verbatim_quote, page, highlight_rects_pct, focus_y_pct)."""
         start_p = int(chapter["start_page"])
         end_p = int(chapter["end_page"])
         safe_page = max(start_p, min(end_p, int(claimed_page or start_p)))
         clean_q = " ".join((raw_quote or "").split()).strip('"“”')
         if not clean_q:
-            return "", safe_page
+            return "", safe_page, [], 15.0
         q_words = set(re.findall(r"[a-z0-9]{3,}", clean_q.lower()))
         if not q_words:
-            return clean_q, safe_page
+            return clean_q, safe_page, [], 15.0
 
         best_score = 0.0
         best_sent = clean_q
         best_page = safe_page
+        rects_out: list[dict[str, float]] = []
+        focus_y = 15.0
         try:
             with fitz.open(chapter["book_path"]) as doc:
                 last = min(end_p, start_p + 11, len(doc))
                 for p in range(start_p, last + 1):
-                    txt = self._clean_snippet(doc[p - 1].get_text("text"), chapter["title"])
                     full = " ".join(doc[p - 1].get_text("text").split())
                     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", full) if len(s.strip()) >= 28]
                     for s in sents:
-                        # Strip leading running header if glued to first sentence
                         s_clean = re.sub(r"^[A-Z0-9\s\-]{12,80}\s+(?=[A-Z][a-z])", "", s).strip()
                         s_words = set(re.findall(r"[a-z0-9]{3,}", s_clean.lower()))
                         if not s_words:
@@ -907,14 +948,44 @@ class LibraryStore:
                             best_score = overlap
                             best_sent = s_clean
                             best_page = p
-        except Exception:
-            return clean_q, safe_page
 
-        if best_score >= 0.45:
-            # Keep matched sentence crisp (trim trailing page number if attached)
-            best_sent = re.sub(r"\s+\d{1,4}$", "", best_sent).strip()
-            return best_sent, best_page
-        return clean_q, safe_page
+                if best_score >= 0.45:
+                    best_sent = re.sub(r"\s+\d{1,4}$", "", best_sent).strip()
+                else:
+                    best_sent = clean_q
+                    best_page = safe_page
+
+                # Extract exact normalized line-by-line bounding boxes on best_page
+                if 1 <= best_page <= len(doc):
+                    pg = doc[best_page - 1]
+                    pw, ph = float(pg.rect.width or 1.0), float(pg.rect.height or 1.0)
+                    words = best_sent.split()
+                    found_rects: list[fitz.Rect] = []
+                    for i in range(0, len(words), 4):
+                        chunk = " ".join(words[i : i + 5]).strip(".,;:()\"'")
+                        if len(chunk) >= 8:
+                            found_rects.extend(pg.search_for(chunk))
+                    if not found_rects and len(best_sent) >= 12:
+                        found_rects.extend(pg.search_for(best_sent[:36]))
+                    by_line: dict[int, fitz.Rect] = {}
+                    for r in found_rects:
+                        ky = round(r.y0 / 6.0) * 6
+                        by_line[ky] = fitz.Rect(r) if ky not in by_line else (by_line[ky] | r)
+                    rects_out = [
+                        {
+                            "x": round(r.x0 / pw * 100.0, 2),
+                            "y": round(r.y0 / ph * 100.0, 2),
+                            "w": round((r.x1 - r.x0) / pw * 100.0, 2),
+                            "h": round((r.y1 - r.y0) / ph * 100.0, 2),
+                        }
+                        for _, r in sorted(by_line.items())
+                    ]
+                    if rects_out:
+                        focus_y = float(rects_out[0]["y"])
+        except Exception:
+            return clean_q, safe_page, [], 15.0
+
+        return best_sent, best_page, rects_out, round(focus_y, 2)
 
     def extract_chapter_text_tagged(self, chapter: dict[str, Any], max_pages: int = 12) -> str:
         """Extract [Page N] tagged text across a chapter (falls back to reflow_md if scanned)."""
@@ -1196,7 +1267,7 @@ class LibraryStore:
                 if not isinstance(m, dict):
                     continue
                 raw_pg = int(m.get("page") or ch["start_page"])
-                grounded_quote, grounded_pg = self._ground_quote_and_page(
+                grounded_quote, grounded_pg, rects, focus_y = self._ground_quote_and_page(
                     ch, str(m.get("quote") or ""), raw_pg
                 )
                 missed.append(
@@ -1205,6 +1276,8 @@ class LibraryStore:
                         "point": str(m.get("point") or "").strip(),
                         "quote": grounded_quote,
                         "page": grounded_pg,
+                        "rects": rects,
+                        "focus_y": focus_y,
                     }
                 )
             takeaway = str(delta.get("one_line_takeaway") or "").strip()
@@ -1224,12 +1297,15 @@ class LibraryStore:
             miscon = False
             headline = "You captured the core mechanism. Revisit one nuance."
             nailed = [f"Core premise of {ch['title']}"]
+            gq, gp, grects, gfy = self._ground_quote_and_page(ch, (ch.get("snippet") or "")[:140], ch["start_page"])
             missed = [
                 {
                     "lead": "Opening mechanism",
                     "point": "Revisit the concrete example and trade-off introduced on the first page.",
-                    "quote": (ch.get("snippet") or "")[:140],
-                    "page": ch["start_page"],
+                    "quote": gq or (ch.get("snippet") or "")[:140],
+                    "page": gp,
+                    "rects": grects,
+                    "focus_y": gfy,
                 }
             ]
             takeaway = cleaned[:140]
