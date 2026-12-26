@@ -80,8 +80,19 @@ def _extract_cover_title_from_page(page: fitz.Page) -> str:
     top_sz = max(s[0] for s in spans)
     title_lines = [s for s in spans if s[0] >= top_sz * 0.82]
     title_lines.sort(key=lambda s: s[1])
-    joined = " ".join(s[2] for s in title_lines[:4])
+    seen_lines: set[str] = set()
+    uniq_lines: list[str] = []
+    for _, _, txt in title_lines:
+        norm = " ".join(txt.lower().split())
+        if norm not in seen_lines:
+            seen_lines.add(norm)
+            uniq_lines.append(txt)
+    joined = " ".join(uniq_lines[:4])
     joined = " ".join(joined.split())[:100]
+    # Collapse accidental drop-shadow consecutive repeated words/phrases
+    joined = re.sub(r"\b(\w+(?:\s+\w+){0,3})\s+\1\b", r"\1", joined, flags=re.I)
+    if len(joined) > 12 and joined.upper() == joined:
+        joined = joined.title()
     return joined if len(joined) >= 4 else ""
 
 
@@ -245,6 +256,8 @@ class LibraryStore:
             st = path.stat()
             size_mb = round(st.st_size / (1024 * 1024), 2)
             with fitz.open(path) as doc:
+                if doc.is_encrypted:
+                    return None
                 pages = len(doc)
                 if pages < 4:
                     return None
@@ -270,11 +283,14 @@ class LibraryStore:
                     if im.width > 360:
                         im = im.resize((360, int(im.height * 360 / im.width)), Image.Resampling.LANCZOS)
                     im.save(cover_path, format="JPEG", quality=84, optimize=True)
-                if _is_meaningful_meta_title(meta_title):
+                fn_title = _clean_filename_title(path.name)
+                if _is_meaningful_meta_title(meta_title) and (
+                    " " in meta_title or len(fn_title.split()) < 2 or not _is_meaningful_meta_title(fn_title)
+                ):
                     title = meta_title
                 else:
                     cover_t = _extract_cover_title_from_page(doc[0])
-                    title = cover_t if _is_meaningful_meta_title(cover_t) else _clean_filename_title(path.name)
+                    title = cover_t if _is_meaningful_meta_title(cover_t) else fn_title
                 return {
                     "id": bid,
                     "path": str(path.resolve()),
@@ -315,6 +331,31 @@ class LibraryStore:
         cut = joined[:220].rsplit(" ", 1)[0].rstrip(" ,;:-")
         return cut + "…"
 
+    def _estimate_reading_minutes(self, doc: fitz.Document, start_p: int, end_p: int) -> int:
+        """Estimate reading time from actual word density (220 wpm) with sensible page fallback for scans."""
+        span = max(1, end_p - start_p + 1)
+        sample_end = min(end_p, start_p + 11, len(doc))
+        words = 0
+        sampled = max(1, sample_end - start_p + 1)
+        for p in range(start_p, sample_end + 1):
+            words += len(doc[p - 1].get_text("text").split())
+        if words >= sampled * 25:
+            est_total_words = int((words / sampled) * span)
+            return max(2, min(45, round(est_total_words / 220.0)))
+        return max(3, min(45, int(span * 1.5)))
+
+    def _detect_toc_pages(self, doc: fitz.Document) -> set[int]:
+        """Identify front-matter Contents pages so heading anchor search never traps on the TOC page itself."""
+        toc_pages: set[int] = set()
+        for p in range(1, min(14, len(doc)) + 1):
+            txt = doc[p - 1].get_text("text")
+            low = txt.lower()
+            dotted = len(re.findall(r"\.{3,}\s*p?\.?\s*\d+", low))
+            lines_with_p = len(re.findall(r"\bp\.\s*\d+\b", low))
+            if "contents" in low[:260] or dotted >= 2 or lines_with_p >= 3:
+                toc_pages.add(p)
+        return toc_pages
+
     def _build_chapters_for_doc(
         self,
         book_id: str,
@@ -351,7 +392,7 @@ class LibraryStore:
                                     "title": f"{ct} (Part {sub_i})",
                                     "start_page": a,
                                     "end_page": b,
-                                    "est_min": max(4, min(45, int((b - a + 1) * 1.5))),
+                                    "est_min": self._estimate_reading_minutes(doc, a, b),
                                     "source": "toc",
                                     "snippet": snip,
                                 }
@@ -363,15 +404,18 @@ class LibraryStore:
                                 "title": ct,
                                 "start_page": sp,
                                 "end_page": ep,
-                                "est_min": max(4, min(45, int(span * 1.5))),
+                                "est_min": self._estimate_reading_minutes(doc, sp, ep),
                                 "source": "toc",
                                 "snippet": snip,
                             }
                         )
 
-            # 2. 105B-extracted TOC verified via heading search (handles non-constant printed-to-PDF offsets!)
+            # 2. 105B-extracted TOC verified via heading search (skips Contents pages & enforces monotonic start pages!)
             if not chapters and extracted_chapters:
+                toc_pages = self._detect_toc_pages(doc)
+                min_body_page = (max(toc_pages) + 1) if toc_pages else 2
                 anchored: list[tuple[str, int]] = []
+                prev_found = min_body_page - 1
                 for ch in extracted_chapters[:24]:
                     ct = " ".join(str(ch.get("title") or "").split())[:96]
                     pp = int(ch.get("printed_page") or 0)
@@ -380,15 +424,20 @@ class LibraryStore:
                     stripped = re.sub(r"^(chapter\s+\d+\s*[:.\-–]?\s*|book\s+[ivx]+\s*[:.\-–·]?\s*|\d+[.\s]+)", "", ct, flags=re.I).strip()
                     needle = re.sub(r"\s+", " ", stripped or ct).lower()[:20]
                     found = None
-                    for cand in range(max(1, pp - 4), min(n_pages, pp + 30) + 1):
+                    lo = max(min_body_page, prev_found + 1, pp - 4)
+                    hi = min(n_pages, max(lo, pp + 30))
+                    for cand in range(lo, hi + 1):
+                        if cand in toc_pages:
+                            continue
                         ptxt = re.sub(r"\s+", " ", doc[cand - 1].get_text("text")).lower()
                         if needle and needle in ptxt:
                             found = cand
                             break
-                    if found is None and 1 <= pp <= n_pages:
+                    if found is None and min_body_page <= pp <= n_pages and pp > prev_found:
                         found = pp
                     if found is not None:
                         anchored.append((ct, found))
+                        prev_found = found
                 anchored.sort(key=lambda x: x[1])
                 for i, (ct, sp) in enumerate(anchored):
                     ep = anchored[i + 1][1] - 1 if i + 1 < len(anchored) else n_pages
@@ -399,16 +448,18 @@ class LibraryStore:
                             "title": ct,
                             "start_page": sp,
                             "end_page": ep,
-                            "est_min": max(4, min(45, int((ep - sp + 1) * 1.5))),
+                            "est_min": self._estimate_reading_minutes(doc, sp, ep),
                             "source": "105b",
                             "snippet": snip,
                         }
                     )
 
-            # 3. Deterministic reading-chunk fallback (guarantees every book has finishable sections!)
+            # 3. Deterministic reading-chunk fallback (skips cover + TOC pages!)
             if not chapters:
-                start = 2 if n_pages > 4 else 1
-                chunk_size = 12 if n_pages > 36 else max(2, n_pages // 2)
+                toc_pages = self._detect_toc_pages(doc)
+                start = (max(toc_pages) + 1) if toc_pages else (2 if n_pages > 4 else 1)
+                start = min(start, n_pages)
+                chunk_size = 12 if n_pages > 36 else max(2, (n_pages - start + 1) // 2)
                 part_no = 1
                 p = start
                 while p <= n_pages:
@@ -421,7 +472,7 @@ class LibraryStore:
                             "title": heading,
                             "start_page": p,
                             "end_page": ep,
-                            "est_min": max(4, min(45, int((ep - p + 1) * 1.5))),
+                            "est_min": self._estimate_reading_minutes(doc, p, ep),
                             "source": "chunk",
                             "snippet": snip,
                         }
@@ -451,14 +502,9 @@ class LibraryStore:
             if on_progress:
                 await on_progress(msg)
 
-        if clear_existing:
-            with self._conn() as con:
-                con.execute("DELETE FROM chapters")
-                con.execute("DELETE FROM books")
-
         # 1. Discover PDFs (read-only)
         await emit("Discovering PDFs across selected folders…")
-        candidates: list[tuple[int, Path, str]] = []
+        candidates: list[tuple[int, float, Path, str]] = []
         for folder in folders:
             root = folder.expanduser().resolve()
             if not root.exists():
@@ -470,16 +516,21 @@ class LibraryStore:
                         continue
                     fp = Path(dirpath) / fn
                     try:
-                        sz = fp.stat().st_size
-                        if sz < 2_000:
+                        st = fp.stat()
+                        if st.st_size < 2_000:
                             continue
-                        candidates.append((sz, fp, str(root)))
+                        candidates.append((st.st_size, st.st_mtime, fp, str(root)))
                     except OSError:
                         continue
 
-        # Probe local PyMuPDF metadata & page counts, prioritizing real book-sized PDFs
+        # Prioritize typical digital books (0.15 MB - 80 MB) & recent additions before oversized raw scans
+        def _cand_priority(item: tuple[int, float, Path, str]) -> tuple[int, float, int]:
+            sz, mtime, _, _ = item
+            sweet_spot = 1 if (150_000 <= sz <= 85_000_000) else 0
+            return (sweet_spot, mtime, sz)
+
         probed: list[dict[str, Any]] = []
-        for _, fp, root_s in sorted(candidates, key=lambda x: x[0], reverse=True):
+        for _, _, fp, root_s in sorted(candidates, key=_cand_priority, reverse=True):
             if len(probed) >= max_files:
                 break
             pr = self._probe_pdf(fp, root_s)
@@ -488,6 +539,18 @@ class LibraryStore:
             if pr["pages"] < min_pages and len(candidates) > 15:
                 continue
             probed.append(pr)
+
+        # Preserve progress & scheduled reviews on any book that still exists in the newly scanned folder set
+        if clear_existing:
+            keep_ids = {pr["id"] for pr in probed}
+            with self._conn() as con:
+                if keep_ids:
+                    placeholders = ",".join("?" for _ in keep_ids)
+                    con.execute(f"DELETE FROM chapters WHERE book_id NOT IN ({placeholders})", tuple(keep_ids))
+                    con.execute(f"DELETE FROM books WHERE id NOT IN ({placeholders})", tuple(keep_ids))
+                else:
+                    con.execute("DELETE FROM chapters")
+                    con.execute("DELETE FROM books")
 
         await emit(f"Probed {len(probed)} PDFs locally in {time.perf_counter() - t0:.2f}s (zero files moved).")
 
@@ -528,8 +591,8 @@ class LibraryStore:
                         if pr.get("shelf") in ("nonbook_noise", "academic_paper"):
                             pr["shelf"] = "philosophy_mind" if "focus" in pr["filename"].lower() else "fiction_narrative"
 
-                # Recover titles/chapters via Sarvam 105B for up to 3 digital books missing embedded TOC
-                no_toc_books = [pr for pr in non_dupes if pr.get("is_book") and not pr["toc_raw"] and not pr["needs_ocr"]][:3]
+                # Recover titles/chapters via Sarvam 105B for up to 8 digital books missing embedded TOC
+                no_toc_books = [pr for pr in non_dupes if pr.get("is_book") and not pr["toc_raw"] and not pr["needs_ocr"]][:8]
                 if no_toc_books:
                     await emit(f"Extracting chapters via Sarvam 105B for {len(no_toc_books)} book(s) without embedded TOC…")
                     for pr in no_toc_books:
@@ -794,9 +857,41 @@ class LibraryStore:
             rec["nailed"] = json.loads(rec.pop("nailed_json", "[]"))
             rec["missed"] = json.loads(rec.pop("missed_json", "[]"))
 
-        # Pick a clean default featured chapter for the Gallery Hero Spread (most recently opened, or richest digital book)
+        # Keep unrescued scans at the end of the shelf so identified books lead desktop & mobile
+        books.sort(
+            key=lambda b: (
+                1 if (b.get("needs_ocr") and not b.get("ocr_done")) else 0,
+                0 if b.get("last_opened_at") else 1,
+                (b.get("title") or "").lower(),
+            )
+        )
+
+        # Pick a smart featured chapter ("tomorrow" loop: due review -> in-progress chapter -> best digital opener)
         featured: dict[str, Any] | None = None
-        if books:
+        if due_rows:
+            d0 = due_rows[0]
+            b_match = next((b for b in books if b["id"] == d0["book_id"]), None)
+            if b_match:
+                featured = {
+                    "mode": "due",
+                    "pick": {
+                        "id": d0["chapter_id"],
+                        "book_id": d0["book_id"],
+                        "idx": 1,
+                        "title": d0["chapter_title"],
+                        "start_page": d0["start_page"],
+                        "end_page": d0["end_page"],
+                        "est_min": 3,
+                        "book_title": d0["book_title"],
+                        "author": b_match.get("author") or "",
+                        "cover_url": b_match["cover_url"],
+                        "shelf_label": b_match["shelf_label"],
+                        "last_read_page": d0["start_page"],
+                    },
+                    "alts": [],
+                    "chapter_count": b_match.get("chapter_count") or 1,
+                }
+        if not featured and books:
             cand_books = sorted(
                 books,
                 key=lambda b: (
@@ -817,17 +912,24 @@ class LibraryStore:
                         ).fetchall()
                     ]
                     if f_chs:
-                        pick = f_chs[0]
+                        in_prog = next(
+                            (c for c in f_chs if int(c.get("last_read_page") or 0) > 0 and not c.get("completed_at")),
+                            None,
+                        )
+                        next_unread = next((c for c in f_chs if not c.get("completed_at")), None)
+                        pick = dict(in_prog or next_unread or f_chs[0])
                         pick["book_title"] = fb["title"]
                         pick["author"] = fb["author"]
                         pick["cover_url"] = fb["cover_url"]
                         pick["shelf_label"] = fb["shelf_label"]
                         alts = []
-                        for a in f_chs[1:3]:
-                            a["book_title"] = fb["title"]
-                            a["cover_url"] = fb["cover_url"]
-                            alts.append(a)
+                        for a in [c for c in f_chs if c["id"] != pick["id"]][:2]:
+                            a_copy = dict(a)
+                            a_copy["book_title"] = fb["title"]
+                            a_copy["cover_url"] = fb["cover_url"]
+                            alts.append(a_copy)
                         featured = {
+                            "mode": "continue" if in_prog else "pick",
                             "pick": pick,
                             "alts": alts,
                             "chapter_count": len(f_chs),
@@ -876,6 +978,35 @@ class LibraryStore:
                 con.execute("UPDATE books SET user_override = NULL WHERE id = ?", (book_id,))
         return self.get_library_state()
 
+    def save_chapter_progress(self, chapter_id: str, page: int) -> dict[str, Any]:
+        ch = self.get_chapter(chapter_id)
+        if not ch:
+            raise ValueError("Chapter not found.")
+        clamped = max(int(ch["start_page"]), min(int(ch["end_page"]), int(page)))
+        now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+        with self._conn() as con:
+            con.execute("UPDATE chapters SET last_read_page = ? WHERE id = ?", (clamped, chapter_id))
+            con.execute("UPDATE books SET last_opened_at = ? WHERE id = ?", (now_iso, ch["book_id"]))
+        return {"chapter_id": chapter_id, "last_read_page": clamped}
+
+    def get_chapter_vocab(self, chapter: dict[str, Any]) -> list[str]:
+        """Extract fast deterministic technical/proper-noun vocabulary hints for Sarvam Dictate without requiring recap first."""
+        src = (chapter.get("title") or "") + " " + (chapter.get("snippet") or "")
+        try:
+            with fitz.open(chapter["book_path"]) as doc:
+                end = min(chapter["end_page"], chapter["start_page"] + 3, len(doc))
+                for p in range(chapter["start_page"], end + 1):
+                    src += " " + doc[p - 1].get_text("text")[:1200]
+        except Exception:
+            pass
+        stop = {"CHAPTER", "SECTION", "PAGE", "PART", "FROM", "WITH", "THAT", "THIS", "THEIR", "WHEN", "WHAT"}
+        terms = [
+            t
+            for t in dict.fromkeys(re.findall(r"\b[A-Z]{2,7}\b|\b[A-Z][a-z]{4,}(?:-[A-Z][a-z]+)?\b", src))
+            if t.upper() not in stop
+        ]
+        return terms[:12]
+
     def get_chapter(self, chapter_id: str) -> dict[str, Any] | None:
         with self._conn() as con:
             row = con.execute(
@@ -887,7 +1018,11 @@ class LibraryStore:
                 """,
                 (chapter_id,),
             ).fetchone()
-            return dict(row) if row else None
+            if not row:
+                return None
+            out = dict(row)
+            out["vocab_hints"] = self.get_chapter_vocab(out)
+            return out
 
     def get_cover_path(self, book_id: str) -> Path | None:
         p = self.covers_dir / f"{book_id}.jpg"
@@ -952,8 +1087,8 @@ class LibraryStore:
                 if best_score >= 0.45:
                     best_sent = re.sub(r"\s+\d{1,4}$", "", best_sent).strip()
                 else:
-                    best_sent = clean_q
-                    best_page = safe_page
+                    # Suppress unverifiable or hallucinated quotes instead of displaying fake source text
+                    return "", safe_page, [], 15.0
 
                 # Extract exact normalized line-by-line bounding boxes on best_page
                 if 1 <= best_page <= len(doc):
@@ -988,9 +1123,20 @@ class LibraryStore:
         return best_sent, best_page, rects_out, round(focus_y, 2)
 
     def extract_chapter_text_tagged(self, chapter: dict[str, Any], max_pages: int = 12) -> str:
-        """Extract [Page N] tagged text across a chapter (falls back to reflow_md if scanned)."""
+        """Extract [Page N] tagged text across a chapter (preserves per-page Document AI headings for scanned chapters)."""
         if chapter.get("reflow_md"):
-            return f"[Page {chapter['start_page']}]\n{chapter['reflow_md']}"
+            md = chapter["reflow_md"]
+            chunks = re.split(r"(?m)^###\s+Page\s+(\d+)\s*$", md)
+            if len(chunks) >= 3:
+                parts = []
+                for i in range(1, len(chunks) - 1, 2):
+                    pno = chunks[i]
+                    body = " ".join(chunks[i + 1].split())
+                    if body:
+                        parts.append(f"[Page {pno}] {body[:1400]}")
+                if parts:
+                    return "\n\n".join(parts)
+            return f"[Page {chapter['start_page']}]\n{md}"
         with fitz.open(chapter["book_path"]) as doc:
             parts = []
             end = min(chapter["end_page"], chapter["start_page"] + max_pages - 1, len(doc))
@@ -1007,6 +1153,12 @@ class LibraryStore:
         max_minutes: int | None = None,
     ) -> dict[str, Any]:
         """Rank chapters across all active books in ONE single-pass Sarvam Prism choice call."""
+        if max_minutes is None:
+            m_time = re.search(r"\b(\d{1,2})\s*(?:min(?:ute)?s?|m)\b", intent, flags=re.I)
+            if m_time:
+                parsed_m = int(m_time.group(1))
+                if 3 <= parsed_m <= 60:
+                    max_minutes = parsed_m
         with self._conn() as con:
             rows = [
                 dict(r)
@@ -1052,23 +1204,36 @@ class LibraryStore:
         if sarvam and len(pool) >= 2:
             async with httpx.AsyncClient(timeout=45.0) as http:
                 res = await sarvam.rank_chapters(http, intent, pool)
-            ranked = res["ranked"]
-            elapsed_ms = res["elapsed_ms"]
-            mode = "live"
+                ranked = res["ranked"]
+                elapsed_ms = res["elapsed_ms"]
+                mode = "live"
+                # Generate one short intriguing curiosity hook for the winning chapter
+                top_hook = ""
+                if ranked and ranked[0][0] in {c["id"] for c in pool}:
+                    top_cand = next(c for c in pool if c["id"] == ranked[0][0])
+                    try:
+                        top_hook = await sarvam.chapter_hook(
+                            http, top_cand["book_title"], top_cand["title"], top_cand.get("snippet") or ""
+                        )
+                    except Exception:
+                        top_hook = ""
         else:
             ranked = _offline_rank_chapters(intent, pool)
             elapsed_ms = 2
             mode = "offline"
+            top_hook = ""
 
         by_cid = {c["id"]: c for c in pool}
         picks = []
-        for cid, prob in ranked[:4]:
+        for idx_p, (cid, prob) in enumerate(ranked[:4]):
             if cid not in by_cid:
                 continue
             ch = dict(by_cid[cid])
             ch["match_prob"] = round(prob, 3)
             ch["cover_url"] = f"/api/books/{ch['book_id']}/cover"
             ch["shelf_label"] = sv.SHELF_LABELS.get(ch["shelf"], ch["shelf"])
+            if idx_p == 0 and top_hook:
+                ch["hook"] = top_hook
             picks.append(ch)
         return {
             "picks": picks,
@@ -1098,7 +1263,15 @@ class LibraryStore:
                 out.close()
                 async with httpx.AsyncClient(timeout=90.0) as http:
                     res = await sarvam.parse_pdf_slice(http, sliced, f"reflow_{chapter_id}.pdf")
-                md = res["markdown"]
+                pages_md = res.get("pages") or []
+                if pages_md:
+                    md = "\n\n".join(
+                        f"### Page {ch['start_page'] + i}\n\n{pg_txt}"
+                        for i, pg_txt in enumerate(pages_md)
+                        if pg_txt.strip()
+                    )
+                else:
+                    md = res["markdown"]
                 src_label = "document_ai"
                 elapsed_s = res["elapsed_s"]
             else:
@@ -1145,7 +1318,7 @@ class LibraryStore:
                 if isinstance(item, dict):
                     lead = str(item.get("lead") or "").strip().strip("—-:")
                     body = str(item.get("body") or "").strip()
-                    if lead and len(body) >= 12 and lead != "..." and body != "...":
+                    if len(body) >= 12 and lead != "..." and body != "...":
                         beats.append({"lead": lead, "body": body})
             if not beats:
                 for b in res.get("bullets") or []:
@@ -1260,7 +1433,13 @@ class LibraryStore:
             depth = grade["depth_score"]
             miscon = grade["has_misconception"]
             headline = str(delta.get("headline") or "").strip()
-            nailed = [str(x).strip() for x in (delta.get("nailed") or []) if str(x).strip()][:3]
+            nailed = [] if depth < 1.1 else [str(x).strip() for x in (delta.get("nailed") or []) if str(x).strip()][:3]
+            if depth < 1.1 and headline.lower().startswith("you remembered"):
+                headline = "That note missed this chapter’s main thread."
+            elif depth >= 1.6 and not miscon and any(
+                k in headline.lower() for k in ("missed this chapter", "missed the chapter", "off-topic", "unrelated")
+            ):
+                headline = f"You remembered {nailed[0].rstrip('.').lower()}." if nailed else "You held onto the chapter’s core idea."
             raw_missed = (delta.get("missed") or [])[:2]
             missed = []
             for m in raw_missed:
@@ -1283,26 +1462,33 @@ class LibraryStore:
             takeaway = str(delta.get("one_line_takeaway") or "").strip()
             if not headline:
                 headline = (
-                    "Strong recall — most of the chapter stuck."
-                    if depth >= 3.2 and not miscon
-                    else "You caught the core idea. One sharp gap remains."
+                    "You held onto the chapter’s core idea."
+                    if depth >= 2.2 and not miscon
+                    else "A good start — two passages worth revisiting."
                 )
             timings = {"prism_ms": grade["elapsed_ms"], "llm_ms": delta.get("_elapsed_ms", 0)}
             mode = "live"
         else:
-            words = set(re.findall(r"[a-zA-Z]{4,}", cleaned.lower()))
-            src_words = set(re.findall(r"[a-zA-Z]{4,}", tagged.lower()))
+            stop = {"that", "this", "with", "from", "have", "they", "their", "about", "what", "when", "into", "more"}
+            words = set(re.findall(r"[a-zA-Z]{4,}", cleaned.lower())) - stop
+            src_words = set(re.findall(r"[a-zA-Z]{4,}", tagged.lower())) - stop
             overlap = len(words & src_words)
-            depth = round(min(3.8, max(0.8, 1.2 + overlap * 0.22)), 2)
-            miscon = False
-            headline = "You captured the core mechanism. Revisit one nuance."
-            nailed = [f"Core premise of {ch['title']}"]
+            if overlap == 0:
+                depth = 0.25
+                miscon = True
+                headline = "That note missed this chapter’s main thread."
+                nailed = []
+            else:
+                depth = round(min(3.8, max(0.8, 1.1 + overlap * 0.24)), 2)
+                miscon = False
+                headline = "You held onto the chapter’s core idea."
+                nailed = [f"Core premise of {ch['title']}"]
             gq, gp, grects, gfy = self._ground_quote_and_page(ch, (ch.get("snippet") or "")[:140], ch["start_page"])
             missed = [
                 {
                     "lead": "Opening mechanism",
                     "point": "Revisit the concrete example and trade-off introduced on the first page.",
-                    "quote": gq or (ch.get("snippet") or "")[:140],
+                    "quote": gq,
                     "page": gp,
                     "rects": grects,
                     "focus_y": gfy,

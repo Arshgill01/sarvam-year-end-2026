@@ -106,3 +106,49 @@ def test_override_rescues_filtered_item_and_fsrs_interval_scales(isolated_client
     assert lib_mod.compute_next_interval_days(1.0, False, 5) == 1
     assert lib_mod.compute_next_interval_days(3.6, True, 5) == 1
     assert lib_mod.compute_next_interval_days(3.7, False, 4) >= 10
+
+
+def test_astra_audit_regressions_toc_skip_offtopic_recall_and_rescan_persistence(isolated_client: TestClient):
+    """Regression suite for the concrete bugs caught in Astra's core audit."""
+    lib = isolated_client.get("/api/library").json()
+    med = next(b for b in lib["books"] if "Meditations" in b["title"])
+    store = app_mod._store
+    assert store is not None
+
+    # 1. 105B TOC anchor matcher must skip the Contents page (p. 2) and anchor chapters strictly on pp. 3 and 5
+    chs = store._build_chapters_for_doc(
+        med["id"],
+        Path(med["path"]),
+        toc_raw=[],
+        extracted_chapters=[
+            {"title": "Book II: On Waking Up & Avoiding Distraction", "printed_page": 3},
+            {"title": "Book IV: The Inner Citadel & Eliminating Non-Essentials", "printed_page": 5},
+        ],
+    )
+    assert [c["start_page"] for c in chs] == [3, 5]
+
+    # 2. Off-topic recall must NOT fabricate positive praise
+    rlhf = next(b for b in lib["books"] if "Reinforcement Learning" in b["title"])
+    rlhf_full = isolated_client.get(f"/api/books/{rlhf['id']}").json()
+    ch2 = rlhf_full["chapters"][1]
+    bad = isolated_client.post(
+        "/api/recall",
+        json={"chapter_id": ch2["id"], "transcript": "Zeppelins orbit Jupiter annually with purple umbrellas.", "input_mode": "text"},
+    )
+    assert bad.status_code == 200
+    bad_body = bad.json()
+    assert bad_body["depth_score"] < 1.0
+    assert bad_body["nailed"] == []
+    assert "missed" in bad_body["headline"].lower()
+
+    # 3. Reading progress & scheduled review persist across rescanning the same folder
+    pr = isolated_client.post(f"/api/chapters/{ch2['id']}/progress", json={"page": ch2["end_page"]})
+    assert pr.status_code == 200
+    assert pr.json()["last_read_page"] == ch2["end_page"]
+
+    rescan = isolated_client.post("/api/scan", json={"preset": "demo", "clear_existing": True})
+    assert rescan.status_code == 200
+    rlhf_after = isolated_client.get(f"/api/books/{rlhf['id']}").json()
+    ch2_after = next(c for c in rlhf_after["chapters"] if c["id"] == ch2["id"])
+    assert ch2_after["last_read_page"] == ch2["end_page"]
+    assert ch2_after["next_review_at"] is not None

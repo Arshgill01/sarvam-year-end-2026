@@ -199,8 +199,9 @@ class SarvamClient:
             return {"ranked": [(c["id"], 1.0) for c in pool], "elapsed_ms": 0}
         criteria = {
             c["id"]: (
-                f"{c['book_title'][:44]} ({SHELF_LABELS.get(c['shelf'], c['shelf'])}, load {c['cognitive_load']:.1f}/4) — "
-                f"{c['title'][:64]} ({c['est_min']} min, pp.{c['start_page']}-{c['end_page']})"
+                f"{c['book_title'][:40]} ({SHELF_LABELS.get(c['shelf'], c['shelf'])}, load {c['cognitive_load']:.1f}/4) — "
+                f"{c['title'][:54]} ({c['est_min']}m, pp.{c['start_page']}-{c['end_page']})"
+                + (f": {c['snippet'][:125]}" if c.get("snippet") else "")
             )
             for c in pool
         }
@@ -231,7 +232,7 @@ class SarvamClient:
         """Continuous Prism recall grading (0-4 expected depth + misconception probability)."""
         res = await self.prism_evaluate(
             http,
-            {"chapter_excerpt": chapter_excerpt[:3600], "reader_recall": reader_recall[:1600]},
+            {"chapter_excerpt": chapter_excerpt[:4800], "reader_recall": reader_recall[:1600]},
             {
                 "recall_depth": {
                     "type": "score",
@@ -360,6 +361,25 @@ class SarvamClient:
             max_tokens=900,
         )
 
+    async def chapter_hook(
+        self,
+        http: httpx.AsyncClient,
+        book_title: str,
+        chapter_title: str,
+        snippet: str,
+    ) -> str:
+        """Generate one short intriguing reading question (<=14 words) that tempts the reader to open the chapter."""
+        res = await self.chat_json(
+            http,
+            (
+                "Write ONE intriguing, plain-English question (8 to 14 words) that makes a curious reader want to open "
+                "this chapter right now. Return strict JSON: {\"hook\": str}. No clickbait, no quotes, no markdown."
+            ),
+            f"BOOK: {book_title}\nCHAPTER: {chapter_title}\nOPENING:\n{snippet[:700]}",
+            max_tokens=160,
+        )
+        return str(res.get("hook") or "").strip().strip('"“”')
+
     async def previously_on(
         self,
         http: httpx.AsyncClient,
@@ -372,10 +392,11 @@ class SarvamClient:
         return await self.chat_json(
             http,
             (
-                "You write concise, scannable book headnotes for a returning reader. "
+                "You write a warm, human two-paragraph margin recap for a reader returning to a book. "
                 "Return strict JSON with two arrays: `beats` and `key_terms`. "
-                "`beats`: ALWAYS 2 or 3 objects summarizing ONLY the concrete ideas in PRIOR EXCERPT, each MUST have both "
-                "{\"lead\": \"non-empty 2 to 4 word scannable hook\", \"body\": \"one tight plain-English sentence under 18 words\"}. "
+                "`beats`: ALWAYS 2 short, natural literary sentences (each 12 to 22 words) summarizing ONLY the key idea "
+                "from PRIOR EXCERPT, each as {\"lead\": \"optional 1-2 word key term to bold at start or empty string\", \"body\": \"natural readable sentence\"}. "
+                "Avoid robotic keyword labels — write like a thoughtful book editor. "
                 "`key_terms`: 6 to 8 specific technical terms or proper nouns from the excerpts for speech dictation "
                 "(exclude generic headers like CHAPTER). Plain English only — never LaTeX, markdown, or placeholders."
             ),
@@ -394,17 +415,18 @@ class SarvamClient:
         return await self.chat_json(
             http,
             (
-                "You are an incisive book editor comparing a reader's closed-book recall against tagged chapter pages ([Page N] ...). "
+                "You are a warm, incisive book editor responding to a reader's 60-second closed-book recall against tagged chapter pages ([Page N] ...). "
                 "Return strict JSON with keys: "
-                "`headline` (STRICTLY 5 to 9 words max, addressing the user directly as 'You', never 'The reader' — one crisp editorial line summarizing the gap, e.g. 'You got the loop; two failure signals slipped.' NEVER two long sentences), "
-                "`nailed` (1 to 3 ultra-short 3 to 6 word scannable confirmations of concepts recalled — never full sentences), "
-                "`missed` (1 to 2 objects for concrete blind spots actually in the text: "
-                "{\"lead\": \"2 to 4 word concept title\", \"point\": \"one concrete sentence under 18 words naming the exact mechanism without circular 'It' pronouns\", "
+                "`headline` (STRICTLY 5 to 9 words max, non-punitive and truthful: if the reader recalled ANY real mechanism or idea from the chapter—even partially—name what they REMEMBERED in second person, e.g. 'You remembered the role of the KL penalty.'; ONLY say 'This note missed the chapter’s core topic.' if the recall is completely unrelated or factually opposite to the chapter), "
+                "`nailed` (0 to 3 ultra-short 2 to 5 word phrases naming concepts actually recalled accurately — return [] only if completely off-topic or wrong, NEVER invent praise), "
+                "`missed` (1 to 2 objects for specific details worth revisiting from the text: "
+                "{\"lead\": \"2 to 5 word intriguing title like 'Higher scores, worse answers' or 'What DPO leaves out'\", "
+                "\"point\": \"one clear, natural sentence under 18 words explaining the nuance\", "
                 "\"quote\": \"exact verbatim sentence copied word-for-word with punctuation from that [Page N]\", \"page\": int}), "
                 "`one_line_takeaway` (one concise plain-English sentence). "
                 "Never invent page numbers not present in [Page N]. Plain English prose only — no LaTeX, underscores, or markdown."
             ),
-            f"BOOK: {book_title} — {chapter_title}\n\nSOURCE PAGES:\n{tagged_pages[:6000]}\n\nREADER RECALL:\n{reader_recall[:1800]}",
+            f"BOOK: {book_title} — {chapter_title}\n\nSOURCE PAGES:\n{tagged_pages[:4800]}\n\nREADER RECALL:\n{reader_recall[:1600]}",
             max_tokens=1200,
         )
 

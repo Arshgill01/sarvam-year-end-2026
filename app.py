@@ -119,7 +119,7 @@ async def scan_folders(req: ScanRequest) -> dict[str, Any]:
         valid,
         sarvam=get_sarvam(),
         min_pages=min_pages,
-        max_files=min(80, max(5, req.max_files)),
+        max_files=min(150, max(5, req.max_files)),
         clear_existing=req.clear_existing,
     )
     state = store.get_library_state()
@@ -184,6 +184,18 @@ async def recommend(req: RecommendRequest) -> dict[str, Any]:
         return await get_store().recommend_chapters(intent, sarvam=get_sarvam(), max_minutes=req.max_minutes)
     except sv.SarvamAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+class ProgressRequest(BaseModel):
+    page: int
+
+
+@app.post("/api/chapters/{chapter_id}/progress")
+async def save_progress(chapter_id: str, req: ProgressRequest) -> dict[str, Any]:
+    try:
+        return get_store().save_chapter_progress(chapter_id, req.page)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.post("/api/chapters/{chapter_id}/reflow")
