@@ -200,29 +200,118 @@ def check_critical_token_survival(critical_tokens: list[str], post_ocr_text: str
     }
 
 
-def _html_to_compact_pdf(body_html: str) -> bytes:
-    """Render clean editorial HTML into a compact single-page A4 PDF using PyMuPDF."""
+def _ascii_safe(text: str) -> str:
+    """Keep built-in PDF Base-14 Helvetica text clean and zero-font-overhead (~2-4 KB PDFs)."""
+    s = (
+        pdf_engine_norm(text)
+        .replace("₹", "Rs. ")
+        .replace("—", "-")
+        .replace("–", "-")
+        .replace("“", '"')
+        .replace("”", '"')
+        .replace("’", "'")
+        .replace("·", "|")
+        .replace("≤", "<=")
+    )
+    # Remove any non-Latin parenthetical annotations like '(from १७००...)' or '(राजेश ...)'
+    s = re.sub(r"\([^)]*[^\x00-\x7F][^)]*\)", "", s)
+    s = "".join(ch if 32 <= ord(ch) <= 126 or ch in "\n\t" else " " for ch in s)
+    return "\n".join(" ".join(line.split()) for line in s.splitlines())
+
+
+def pdf_engine_norm(text: str) -> str:
+    return normalize_numerals(text)
+
+
+def _render_base14_pdf(
+    eyebrow: str,
+    title: str,
+    badge: str,
+    meta: str,
+    sections: list[tuple[str, Any]],
+    footer_note: str,
+    signature_line: str = "",
+) -> bytes:
+    """Build a crisp, printable ~2-4 KB A4 PDF using built-in Base-14 Helvetica (zero embedded font bloat)."""
     doc = fitz.open()
     page = doc.new_page(width=595, height=842)
-    css = """
-    body { font-family: Helvetica, Arial, sans-serif; color: #1b2421; font-size: 10.5pt; line-height: 1.48; }
-    h1 { font-size: 15pt; margin: 0 0 4pt 0; color: #14362e; }
-    h2 { font-size: 11pt; margin: 14pt 0 6pt 0; color: #14362e; border-bottom: 1px solid #cfd6d2; padding-bottom: 3pt; }
-    .eyebrow { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.8pt; color: #54665f; margin-bottom: 4pt; }
-    .badge { display: inline-block; font-size: 8pt; font-weight: bold; color: #7a4c14; background: #fef3dc; padding: 2pt 6pt; border: 1px solid #e2c58f; border-radius: 3pt; }
-    .meta { font-size: 9pt; color: #52615b; margin: 6pt 0 12pt 0; }
-    table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt 0; font-size: 9.2pt; }
-    th, td { border: 1px solid #d5dbd7; padding: 5.5pt 7.5pt; text-align: left; vertical-align: top; }
-    th { background: #f2f5f3; font-weight: bold; color: #20312b; }
-    .quote { font-family: Times-Roman, Georgia, serif; font-size: 11.5pt; background: #f9faf8; border-left: 3px solid #00634e; padding: 10pt 12pt; margin: 12pt 0; }
-    .sig { margin-top: 26pt; font-size: 9.5pt; color: #404f49; }
-    .note { font-size: 8.5pt; color: #5d6a65; margin-top: 10pt; border-top: 1px dashed #c8d0cc; padding-top: 8pt; }
-    """
-    page.insert_htmlbox(fitz.Rect(42, 42, 553, 800), body_html, css=css)
-    try:
-        doc.subset_fonts()
-    except Exception:
-        pass
+    margin = 44
+    width = 595 - 2 * margin
+    y = 44.0
+
+    def draw_text(text: str, size: float, font: str = "helv", color=(0.11, 0.14, 0.13), indent: float = 0.0, pad: float = 6.0) -> None:
+        nonlocal y
+        clean = _ascii_safe(text).strip()
+        if not clean:
+            return
+        rect = fitz.Rect(margin + indent, y, margin + width, 795)
+        # Estimate needed height iteratively via insert_textbox return value
+        lh = size * 1.42
+        est_lines = sum(max(1, int(len(ln) * size * 0.56 / max(60, width - indent)) + 1) for ln in clean.splitlines())
+        h = max(lh + 4, est_lines * lh + 8)
+        box = fitz.Rect(margin + indent, y, margin + width, min(795, y + h))
+        rc = page.insert_textbox(box, clean, fontsize=size, fontname=font, color=color, lineheight=1.38)
+        while rc < 0 and box.y1 < 795:
+            box = fitz.Rect(box.x0, box.y0, box.x1, min(795, box.y1 + lh * 2))
+            rc = page.insert_textbox(box, clean, fontsize=size, fontname=font, color=color, lineheight=1.38)
+        used_lines = max(1, est_lines)
+        y = min(790, y + used_lines * lh + pad)
+
+    draw_text(eyebrow.upper(), 8.0, "hebo", color=(0.35, 0.42, 0.39), pad=3)
+    draw_text(title, 15.5, "hebo", color=(0.05, 0.34, 0.27), pad=5)
+    if badge:
+        badge_rect = fitz.Rect(margin, y, margin + min(width, len(badge) * 5.2 + 16), y + 17)
+        page.draw_rect(badge_rect, color=(0.78, 0.62, 0.36), fill=(0.99, 0.96, 0.88), width=0.7)
+        page.insert_text((margin + 7, y + 12), _ascii_safe(badge), fontsize=8.0, fontname="hebo", color=(0.48, 0.28, 0.06))
+        y += 25
+    draw_text(meta, 9.0, "helv", color=(0.34, 0.39, 0.37), pad=10)
+
+    for sec_title, payload in sections:
+        if y > 730:
+            break
+        if sec_title:
+            page.draw_line((margin, y + 14), (margin + width, y + 14), color=(0.82, 0.85, 0.83), width=0.7)
+            draw_text(sec_title, 10.5, "hebo", color=(0.08, 0.24, 0.20), pad=8)
+        if isinstance(payload, dict) and payload.get("kind") == "quote":
+            q_top = y
+            draw_text(f'"{payload["text"]}"', 11.5, "tiit", color=(0.14, 0.18, 0.16), indent=14, pad=10)
+            page.draw_line((margin + 4, q_top), (margin + 4, y - 6), color=(0.04, 0.36, 0.28), width=2.4)
+        elif isinstance(payload, list):
+            # Table rows: list of tuples
+            for r_idx, row in enumerate(payload[:14]):
+                if y > 745:
+                    break
+                cols = [str(c) for c in row]
+                n = max(1, len(cols))
+                col_w = width / n if n > 2 else None
+                row_h = 20.0
+                if r_idx == 0 and len(cols) >= 3:
+                    page.draw_rect(fitz.Rect(margin, y, margin + width, y + row_h), color=(0.82, 0.84, 0.82), fill=(0.95, 0.96, 0.95), width=0.5)
+                    fnt = "hebo"
+                else:
+                    page.draw_rect(fitz.Rect(margin, y, margin + width, y + row_h), color=(0.86, 0.88, 0.86), width=0.5)
+                    fnt = "helv"
+                if n == 2:
+                    page.insert_textbox(fitz.Rect(margin + 6, y + 4, margin + 175, y + row_h), _ascii_safe(cols[0])[:40], fontsize=8.8, fontname="helv", color=(0.35, 0.40, 0.38))
+                    page.insert_textbox(fitz.Rect(margin + 180, y + 4, margin + width - 6, y + row_h), _ascii_safe(cols[1])[:78], fontsize=9.0, fontname="hebo", color=(0.10, 0.14, 0.12))
+                else:
+                    for ci, val in enumerate(cols):
+                        cx0 = margin + ci * col_w + 5
+                        cx1 = margin + (ci + 1) * col_w - 4
+                        page.insert_textbox(fitz.Rect(cx0, y + 4, cx1, y + row_h), _ascii_safe(val)[:36], fontsize=8.3, fontname=fnt, color=(0.12, 0.15, 0.14))
+                y += row_h
+            y += 10
+        else:
+            draw_text(str(payload), 9.5, "helv", color=(0.14, 0.18, 0.16), pad=10)
+
+    if footer_note:
+        y = max(y + 6, 710)
+        page.draw_line((margin, y), (margin + width, y), color=(0.80, 0.82, 0.80), width=0.6)
+        y += 8
+        draw_text(footer_note, 8.3, "helv", color=(0.38, 0.43, 0.40), pad=12)
+    if signature_line:
+        draw_text(signature_line, 9.2, "hebo", color=(0.18, 0.22, 0.20), pad=4)
+
     out = doc.tobytes(deflate=True, garbage=3)
     doc.close()
     return out
@@ -235,26 +324,20 @@ def build_translation_annexure_pdf(
     fields: list[tuple[str, str]],
     translated_text: str,
 ) -> bytes:
-    """Create a clearly labeled Self-Attestation / Notary-Ready English Draft Translation Sheet."""
-    rows_html = "".join(
-        f"<tr><td style='width:34%;color:#4d5c56;'>{html.escape(k)}</td><td><b>{html.escape(v)}</b></td></tr>"
-        for k, v in fields
-        if v
+    """Create a compact (~3 KB) Self-Attestation / Notary-Ready English Draft Translation Sheet."""
+    kv = [(k, v) for k, v in fields if v]
+    return _render_base14_pdf(
+        eyebrow="Packet Finisher | English Draft Translation Annexure",
+        title=f"{doc_title} - English Translation Draft",
+        badge="DRAFT - SELF-ATTESTATION / NOTARY READY",
+        meta=f"Source language: {source_lang_label} | Authority: {issuing_authority or 'Original attached'} | Sarvam Document AI + Mayura v1 (formal)",
+        sections=[
+            ("Normalized Key Fields", kv),
+            ("Formal English Rendering", translated_text[:1300]),
+        ],
+        footer_note="Verification notice: Machine-assisted English draft prepared for self-attestation or notarization. Verify all names, dates, and figures against the attached original before signing.",
+        signature_line="Applicant / Co-Applicant Signature: ________________________    Date: ____________",
     )
-    excerpt = html.escape(translated_text.strip()[:1400]).replace("\n", "<br>")
-    body = f"""
-    <div class="eyebrow">Packet Finisher · English Draft Translation Annexure</div>
-    <h1>{html.escape(doc_title)} — English Translation Draft</h1>
-    <div><span class="badge">DRAFT · SELF-ATTESTATION / NOTARY READY</span></div>
-    <p class="meta">Source language: <b>{html.escape(source_lang_label)}</b> · Issuing authority: <b>{html.escape(issuing_authority or 'Original attached')}</b> · Generated via Sarvam Document AI + Mayura v1 (formal mode, international numerals).</p>
-    <h2>Normalized Key Fields</h2>
-    <table>{rows_html or '<tr><td>See translated text below</td></tr>'}</table>
-    <h2>Formal English Rendering</h2>
-    <p style="font-size:9.5pt;">{excerpt}</p>
-    <p class="note"><b>Verification notice:</b> This is a machine-assisted English draft prepared for self-attestation or formal notarization. Compare all names, dates, and figures against the attached original scan before signing or uploading.</p>
-    <div class="sig">Co-Applicant / Applicant Signature: ____________________________ &nbsp;&nbsp;&nbsp; Date: ______________</div>
-    """
-    return _html_to_compact_pdf(body)
 
 
 def build_affidavit_pdf(
@@ -265,65 +348,46 @@ def build_affidavit_pdf(
     statement_text: str,
     today_str: str,
 ) -> bytes:
-    """Create a printable One-and-Same-Person Declaration Draft PDF."""
-    rows_html = "".join(
-        f"<tr><td>{html.escape(v.get('doc_label', ''))}</td>"
-        f"<td>{html.escape(v.get('language', ''))}</td>"
-        f"<td><b>{html.escape(v.get('name_roman_or_en', v.get('name', '')))}</b></td></tr>"
+    """Create a compact (~3 KB) printable One-and-Same-Person Declaration Draft PDF."""
+    rows = [("Document", "Language", "Name Shown (English / Transliterated)")] + [
+        (v.get("doc_label", ""), v.get("language", ""), v.get("name_roman_or_en", v.get("name", "")))
         for v in name_variants
+    ]
+    return _render_base14_pdf(
+        eyebrow="Packet Finisher | Identity Declaration Draft",
+        title="One-and-Same-Person Declaration",
+        badge="DRAFT - REVIEW AND SIGN BEFORE SUBMISSION",
+        meta=f"Portal: {portal_name} | Date: {today_str} | Reference ID: {pan_or_id or 'Attached KYC'}",
+        sections=[
+            ("", {"kind": "quote", "text": statement_text}),
+            ("Document Name Variants Reconciled", rows),
+        ],
+        footer_note="Print on plain paper for self-declaration or on non-judicial stamp paper if your lender requires notarization. Confirm every name above belongs to the same person before signing.",
+        signature_line=f"Declarant: {canonical_name}    Signature: ________________________    Date: ____________",
     )
-    body = f"""
-    <div class="eyebrow">Packet Finisher · Pre-Filled Identity Declaration Draft</div>
-    <h1>One-and-Same-Person Declaration</h1>
-    <div><span class="badge">DRAFT · REVIEW AND SIGN BEFORE SUBMISSION</span></div>
-    <p class="meta">Prepared for: <b>{html.escape(portal_name)}</b> · Date: <b>{html.escape(today_str)}</b> · Reference ID: <b>{html.escape(pan_or_id or 'Attached KYC')}</b></p>
-    <div class="quote">&ldquo;{html.escape(statement_text)}&rdquo;</div>
-    <h2>Document Name Variants Reconciled</h2>
-    <table>
-      <tr><th>Document</th><th>Script / Language</th><th>Name Shown (English / Transliterated)</th></tr>
-      {rows_html}
-    </table>
-    <p class="note"><b>Instructions:</b> Print on plain paper for self-declaration or on non-judicial stamp paper if your lender requires notarization. Confirm that every name above belongs to the same individual before signing.</p>
-    <div class="sig">Declarant Name: <b>{html.escape(canonical_name)}</b><br><br>Signature: ____________________________ &nbsp;&nbsp;&nbsp; Place &amp; Date: ____________________</div>
-    """
-    return _html_to_compact_pdf(body)
 
 
 def build_audit_report_pdf(packet: dict[str, Any]) -> bytes:
-    """Create 00_Packet_Audit_Report.pdf including post-compression OCR verification proof."""
-    inc_rows = "".join(
-        f"<tr><td>{html.escape(d['output_filename'])}</td>"
-        f"<td>{html.escape(d['slot_label'])}</td>"
-        f"<td>{d['size_kb']:.1f} / {d['max_kb']} KB</td>"
-        f"<td>{html.escape(d.get('ocr_proof_label', 'Compiled'))}</td>"
-        f"<td>{html.escape(d['status_note'])}</td></tr>"
+    """Create compact (~3 KB) 00_Packet_Audit_Report.pdf including post-compression OCR proof."""
+    inc_rows = [("Output File", "Slot", "Size / Cap", "Post-Compression OCR")] + [
+        (d["output_filename"], d["slot_label"], f"{d['size_kb']:.1f} / {d['max_kb']} KB", d.get("ocr_proof_label", "Compiled"))
         for d in packet.get("included_files", [])
+    ]
+    sections: list[tuple[str, Any]] = [("Included Portal-Ready Files", inc_rows)]
+    exc = packet.get("excluded_files") or []
+    if exc:
+        exc_rows = [("Source File", "Language", "Exclusion Reason")] + [
+            (d["source_filename"], d["language_label"], d["reason"]) for d in exc
+        ]
+        sections.append(("Excluded Files (Held Out to Prevent Bounce)", exc_rows))
+    return _render_base14_pdf(
+        eyebrow="Packet Finisher | Pre-Upload Audit Receipt",
+        title=f"{packet.get('portal_name', 'Portal Packet')} - Audit Report",
+        badge="OCR-VERIFIED PACKET RECEIPT",
+        meta=f"Date: {packet.get('today_str', '')} | Mode: {packet.get('mode', 'live')}",
+        sections=sections,
+        footer_note="Compiled deterministically via PyMuPDF from Sarvam Document AI (bbox crop + post-compression OCR verification), Mayura v1, Sarvam Prism, and Sarvam 105B.",
     )
-    exc_rows = "".join(
-        f"<tr><td>{html.escape(d['source_filename'])}</td>"
-        f"<td>{html.escape(d['language_label'])}</td>"
-        f"<td>{html.escape(d['reason'])}</td></tr>"
-        for d in packet.get("excluded_files", [])
-    )
-    exc_section = (
-        f"<h2>Excluded Files (Held Out to Prevent Portal Bounce)</h2>"
-        f"<table><tr><th>File</th><th>Language</th><th>Reason</th></tr>{exc_rows}</table>"
-        if exc_rows
-        else ""
-    )
-    body = f"""
-    <div class="eyebrow">Packet Finisher · Closed-Loop OCR-Verified Audit Receipt</div>
-    <h1>{html.escape(packet.get('portal_name', 'Portal Packet'))} — Audit Report</h1>
-    <p class="meta">Date: <b>{html.escape(packet.get('today_str', ''))}</b> · Mode: <b>{html.escape(packet.get('mode', 'live'))}</b></p>
-    <h2>Included Portal-Ready Files</h2>
-    <table>
-      <tr><th>Output File</th><th>Slot</th><th>Byte Budget</th><th>Post-Compression OCR</th><th>Actions</th></tr>
-      {inc_rows}
-    </table>
-    {exc_section}
-    <p class="note">Generated deterministically via PyMuPDF from Sarvam Document AI (bbox crop + closed-loop OCR verification), Mayura v1, Sarvam Prism, and Sarvam 105B.</p>
-    """
-    return _html_to_compact_pdf(body)
 
 
 def _enhance_for_strategy(im: Image.Image, strategy: str) -> Image.Image:

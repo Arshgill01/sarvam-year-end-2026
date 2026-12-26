@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Packet Finisher — OCR-Verified Portal Packet Agent</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%2300634e' d='M2 7h12l4 4h15v20H2Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m10 20 5 5 11-11'/%3E%3C/svg%3E">
+<title>Packet Finisher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%230b5c49' d='M2 7h12l4 4h15v20H2Z'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m10 20 5 5 11-11'/%3E%3C/svg%3E">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --bg: #fdfcf8;
-    --desk: #e5eae4;
-    --desk-dot: rgba(163, 177, 167, 0.44);
-    --line: #d8dcd6;
-    --line-strong: #c5ccc4;
-    --ink: #202e2b;
-    --ink-2: #56625d;
-    --ink-3: #69736e;
-    --emerald: #00634e;
-    --emerald-hover: #00513f;
-    --emerald-soft: #e8f3ef;
-    --rust: #945828;
-    --rust-soft: #fdf4eb;
-    --rust-line: #e9caa8;
-    --serif: Georgia, 'Times New Roman', serif;
+    --chrome: #f6f5f0;
+    --desk: #e7e5de;
+    --paper: #fffefb;
+    --line: #dcd9d0;
+    --line-strong: #c5c1b6;
+    --ink: #1a211e;
+    --ink-2: #57605c;
+    --ink-3: #7c847f;
+    --green: #0b5c49;
+    --green-hover: #084839;
+    --green-soft: #e5f1ed;
+    --amber: #a8640b;
+    --rust: #a33e24;
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
     --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
     --mono: ui-monospace, 'SF Mono', Menlo, monospace;
     --dev: 'Kohinoor Devanagari', 'Devanagari Sangam MN', var(--sans);
@@ -30,674 +29,566 @@
 
   html, body {
     margin: 0;
-    min-height: 100vh;
-    background: var(--bg);
+    height: 100%;
+    background: var(--desk);
     color: var(--ink);
-    font: 15.5px/1.45 var(--sans);
+    font: 14px/1.45 var(--sans);
     -webkit-font-smoothing: antialiased;
   }
-  body { display: flex; flex-direction: column; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
 
-  button, select, input, textarea { font-family: inherit; }
+  button, input, select, textarea { font-family: inherit; }
   button {
-    font: 600 14.5px var(--sans);
-    color: inherit;
+    font: 550 13.5px var(--sans);
+    color: var(--ink);
     background: none;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 6px 11px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: background-color 140ms ease, border-color 140ms ease;
+    gap: 6px;
+    transition: background-color 120ms ease, border-color 120ms ease;
   }
-  button:hover { background: #f3f5f1; border-color: #aeb7ae; }
-  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
-    outline: 2.5px solid var(--emerald);
+  button:hover { background: rgba(26, 33, 30, 0.06); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 2px solid var(--green);
     outline-offset: 2px;
   }
-  button:disabled { opacity: 0.55; cursor: not-allowed; }
 
   svg.ic {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.75;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
     flex: none;
   }
 
-  /* Header */
+  /* Single Thin Native Top Bar (48px) */
   header {
-    height: 74px;
-    padding: 0 34px;
+    height: 48px;
+    padding: 0 16px;
+    background: var(--chrome);
     border-bottom: 1px solid var(--line);
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: var(--bg);
+    gap: 8px;
     flex-shrink: 0;
     position: relative;
     z-index: 40;
   }
-  .logo { width: 30px; height: 30px; color: var(--emerald); flex: none; }
-  .brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; }
-  .sep { height: 22px; border-left: 1px solid var(--line); margin: 0 4px; flex: none; }
+  .logo { width: 20px; height: 20px; color: var(--green); flex: none; }
+  .brand { font-weight: 650; font-size: 14.5px; letter-spacing: -0.25px; }
+  .slash { color: var(--line-strong); font-weight: 400; }
 
-  .contract-trigger {
-    border: 1px solid transparent;
-    padding: 7px 11px;
-    border-radius: 9px;
-    font-size: 14.5px;
-    font-weight: 500;
-    gap: 7px;
-  }
-  .contract-trigger:hover { background: #f3f5f1; border-color: var(--line); }
-  .contract-trigger b { font-weight: 650; color: var(--ink); }
-  .contract-trigger .muted { color: var(--ink-2); }
-
-  .mode-pill {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--ink-3);
-    background: #f3f5f1;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 3px 9px;
-  }
-  .mode-pill.live { color: var(--emerald); background: var(--emerald-soft); border-color: #b7dbd1; }
-  .header-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .btn-quiet {
+  .portal-trigger {
+    padding: 5px 8px;
     font-size: 13.5px;
     font-weight: 550;
-    padding: 8px 11px;
     color: var(--ink-2);
-    border-color: transparent;
   }
-  .btn-quiet:hover { background: #f1f3ee; border-color: transparent; color: var(--ink); }
+  .portal-trigger:hover { color: var(--ink); }
+  .trace-tag {
+    font: 500 11.5px var(--mono);
+    color: var(--ink-3);
+    margin-left: 2px;
+  }
+  .trace-tag.live { color: var(--green); }
 
-  /* Portal Contract Popover */
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .btn-outline { border-color: var(--line-strong); background: var(--paper); }
+  .btn-outline:hover { background: #f2f1ec; }
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+    text-decoration: none;
+    font: 600 13.5px var(--sans);
+    padding: 6px 13px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover { background: var(--green-hover); border-color: var(--green-hover); }
+  .btn-primary.muted-ready {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-primary.muted-ready:hover { background: #f2f1ec; border-color: var(--line-strong); }
+
+  /* Minimal Portal Rule Popover (Zero Eyebrows, Zero Repeating Prose) */
   .popover {
     position: absolute;
-    top: 66px;
-    left: 210px;
-    width: 470px;
-    max-width: calc(100vw - 32px);
-    background: #fffefa;
-    border: 1px solid #c9d0c8;
-    border-radius: 14px;
-    box-shadow: 0 18px 42px rgba(24, 39, 29, 0.16);
-    padding: 16px;
+    top: 46px;
+    left: 140px;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(20, 26, 23, 0.16);
+    padding: 8px;
     display: none;
     flex-direction: column;
-    gap: 12px;
+    gap: 4px;
     z-index: 80;
   }
   .popover.open { display: flex; }
-  .pop-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--ink-3); }
-  .preset-list { display: flex; flex-direction: column; gap: 6px; }
-  .preset-btn {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    text-align: left;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #ffffff;
-    font-weight: 500;
-  }
-  .preset-btn.active { border-color: var(--emerald); background: var(--emerald-soft); }
-  .preset-btn strong { display: block; font-size: 13.5px; color: var(--ink); }
-  .preset-btn small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 1px; }
-  .preset-caps { display: flex; flex-wrap: wrap; gap: 5px; }
-  .preset-cap-pill {
-    font: 600 11px var(--mono);
-    color: var(--emerald);
-    background: #f3f7f5;
-    border: 1px solid #d2e4dd;
-    border-radius: 5px;
-    padding: 2px 6px;
-  }
-
-  .paste-box {
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .paste-box textarea {
+  .preset-row {
     width: 100%;
-    min-height: 76px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+  }
+  .preset-row.active { background: var(--green-soft); }
+  .preset-row strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .preset-row .caps { font: 500 11.5px var(--mono); color: var(--ink-2); }
+  .pop-sep { height: 1px; background: var(--line); margin: 4px 2px; }
+  .paste-wrap { padding: 6px 4px 2px; display: flex; flex-direction: column; gap: 6px; }
+  .paste-wrap textarea {
+    width: 100%;
+    min-height: 64px;
     border: 1px solid var(--line-strong);
-    border-radius: 9px;
-    padding: 9px 11px;
-    font-size: 13px;
-    line-height: 1.45;
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12.5px;
     resize: vertical;
-    background: #ffffff;
+    background: #fff;
     color: var(--ink);
   }
-  .pop-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .btn-sm-emerald {
-    background: var(--emerald);
-    color: #fff;
-    border: none;
-    font-size: 13px;
-    padding: 8px 13px;
-  }
-  .btn-sm-emerald:hover { background: var(--emerald-hover); }
+  .pop-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-  /* Main Two-Pane Desk */
-  main {
+  /* Two-Region Studio: Flat File Rail + Full-Bleed Desk */
+  .shell {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(370px, 0.88fr);
-    min-height: calc(100vh - 74px - 72px);
+    grid-template-columns: 244px 1fr;
+    min-height: 0;
   }
 
-  /* Left Drafting Desk */
+  /* Left Archival File Rail (macOS Preview / Finder style — zero boxes) */
+  .rail {
+    background: var(--chrome);
+    border-right: 1px solid var(--line);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+  }
+  .rail-item {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 7px;
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    border: none;
+    background: transparent;
+  }
+  .rail-item:hover { background: rgba(26, 33, 30, 0.05); }
+  .rail-item.active { background: #e2e7e3; }
+  .rail-item.excluded { color: var(--ink-3); }
+  .rail-item.excluded .r-name { text-decoration: line-through; }
+
+  .r-thumb {
+    width: 28px;
+    height: 36px;
+    border-radius: 2px;
+    object-fit: cover;
+    object-position: top;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  .r-icon-thumb {
+    width: 28px;
+    height: 36px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+  }
+  .r-mid { min-width: 0; }
+  .r-name {
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-sub {
+    font: 500 11px var(--mono);
+    color: var(--ink-3);
+    margin-top: 1px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .dot.ok { background: var(--green); }
+  .dot.warn { background: #d4830c; }
+  .dot.err { background: var(--rust); }
+
+  .rail-rule { height: 1px; background: var(--line); margin: 8px 6px; flex-shrink: 0; }
+
+  /* Main Full-Bleed Paper Desk */
   .desk {
     position: relative;
-    background: radial-gradient(var(--desk-dot) 0.9px, transparent 1px) 0 0 / 17px 17px, var(--desk);
-    border-right: 1px solid #cdd5cf;
-    overflow: hidden;
-    min-height: 620px;
+    background: var(--desk);
+    overflow-y: auto;
+    padding: 28px 36px 32px;
     display: flex;
     flex-direction: column;
-  }
-  .desk.drag-over { box-shadow: inset 0 0 0 3px var(--emerald); }
-
-  .desk-chrome {
-    position: relative;
-    z-index: 20;
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 16px 22px 0;
-    gap: 10px;
+    gap: 24px;
   }
+  .desk.drag-over { box-shadow: inset 0 0 0 3px var(--green); }
 
-  .view-menu-wrap { position: relative; }
-  .chip-btn {
-    background: #fdfdf9;
-    border: 1px solid #cfd5ce;
-    border-radius: 10px;
-    padding: 8px 13px;
-    font-size: 13.5px;
-    font-weight: 600;
-    box-shadow: 0 2px 5px rgba(32, 55, 45, 0.06);
-  }
-  .view-dropdown {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 268px;
-    background: #fffefa;
-    border: 1px solid #cfd5ce;
-    border-radius: 12px;
-    box-shadow: 0 12px 28px rgba(24, 39, 29, 0.14);
-    padding: 6px;
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .view-dropdown.open { display: flex; }
-  .view-opt {
-    border: none;
-    border-radius: 8px;
-    padding: 9px 11px;
-    justify-content: space-between;
-    font-size: 13.5px;
-    font-weight: 550;
+  /* Mode A: Affidavit Review — 3 Raw Physical Scans + 1 Clean Declaration Sheet */
+  .raw-strip {
     width: 100%;
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    align-items: end;
+  }
+  .raw-doc {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
     text-align: left;
   }
-  .view-opt.active { background: var(--emerald-soft); color: var(--emerald); font-weight: 650; }
-  .view-opt small { font-size: 12px; color: var(--ink-3); font-weight: 500; }
-
-  .zoom-pill {
-    display: inline-flex;
-    align-items: center;
-    background: #fdfdf9;
-    border: 1px solid #cfd5ce;
-    border-radius: 10px;
-    padding: 2px;
-    gap: 2px;
-    box-shadow: 0 2px 5px rgba(32, 55, 45, 0.05);
-  }
-  .zoom-pill button { border: none; padding: 6px 8px; border-radius: 7px; }
-  .zoom-val { font: 600 12.5px var(--mono); min-width: 42px; text-align: center; color: var(--ink-2); }
-
-  .desk-stage {
-    flex: 1;
+  .raw-doc:hover { background: none; }
+  .raw-paper {
     position: relative;
-    overflow: auto;
-    padding: 16px 22px 24px;
-  }
-
-  /* View 1: Real Cropped Scan Cards Fanned on the Desk (ZERO hardcoded SVG docs!) */
-  .real-fan-wrap {
-    max-width: 780px;
-    margin: 4px auto 0;
-    transform-origin: top center;
-    transition: transform 150ms ease;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .real-fan-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 18px;
-    align-items: start;
-  }
-  .scan-card {
-    background: #fffefa;
-    border: 1px solid rgba(24, 39, 29, 0.14);
-    border-radius: 9px;
-    box-shadow: 0 2px 4px rgba(24, 39, 29, 0.08), 0 12px 26px -8px rgba(36, 58, 43, 0.18);
+    width: 100%;
+    background: var(--paper);
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(20, 26, 23, 0.22), 0 10px 24px -8px rgba(20, 26, 23, 0.22);
     overflow: hidden;
-    cursor: pointer;
-    transition: transform 160ms ease, box-shadow 160ms ease, border-color 140ms ease;
+    transition: transform 150ms ease, box-shadow 150ms ease;
   }
-  .scan-card:hover {
+  .raw-doc:hover .raw-paper {
     transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(24, 39, 29, 0.12), 0 16px 32px -10px rgba(36, 58, 43, 0.24);
-    border-color: var(--emerald);
+    box-shadow: 0 2px 4px rgba(20, 26, 23, 0.22), 0 16px 32px -10px rgba(20, 26, 23, 0.28);
   }
-  .scan-card.tilt-0 { transform: rotate(-1.2deg); }
-  .scan-card.tilt-1 { transform: rotate(1.1deg); }
-  .scan-card.tilt-2 { transform: rotate(-0.7deg); }
-  .scan-card.tilt-0:hover, .scan-card.tilt-1:hover, .scan-card.tilt-2:hover { transform: rotate(0deg) translateY(-2px); }
-
-  .scan-card-head {
-    padding: 9px 12px;
-    background: #f8f9f6;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-  }
-  .scan-card-head strong { color: var(--ink); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kb-chip {
-    font: 600 11.5px var(--mono);
-    color: var(--emerald);
-    background: var(--emerald-soft);
-    padding: 2px 7px;
-    border-radius: 5px;
-    flex-shrink: 0;
-  }
-
-  .scan-img-stage {
-    position: relative;
-    background: #f5f3ec;
-    overflow: hidden;
-  }
-  .scan-img-stage img {
+  .raw-paper img {
     width: 100%;
     height: auto;
     display: block;
-    max-height: 280px;
-    object-fit: cover;
-    object-position: top;
   }
   .bbox-hl {
     position: absolute;
-    border: 2px solid #c5860a;
-    background: rgba(255, 226, 139, 0.36);
-    border-radius: 3px;
+    border: 1.8px solid #c5860a;
+    background: rgba(255, 226, 139, 0.42);
+    border-radius: 2px;
     pointer-events: none;
   }
-  .scan-card-foot {
-    padding: 10px 12px;
-    border-top: 1px solid var(--line);
+  .raw-cap {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    background: #fffefa;
+    align-items: baseline;
+    justify-content: flex-start;
+    padding: 0 2px;
   }
-  mark.hl {
+  .raw-cap mark {
     color: var(--ink);
-    background: linear-gradient(178deg, transparent 5%, #ffe28b 6% 92%, transparent 93%);
-    padding: 2px 6px;
-    font-weight: 650;
-    font-size: 15px;
-    font-family: var(--dev);
-    border-radius: 2px;
+    background: linear-gradient(178deg, transparent 8%, #ffe184 9% 92%, transparent 93%);
+    padding: 1px 6px;
+    font: 650 14.5px var(--dev);
   }
-  .ocr-pill {
-    font: 600 11px var(--mono);
-    color: var(--emerald);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .ocr-pill.warn { color: var(--rust); }
 
-  /* View 2 & 3: Closed-Loop OCR & Compression Proof Inspector */
-  .inspector-view {
-    max-width: 800px;
-    margin: 10px auto 0;
+  /* Flat Archival Declaration Band on the Desk (No Floating Modal Card / No Divided Footer) */
+  .affidavit-sheet {
+    width: 100%;
+    max-width: 780px;
+    border-top: 1px solid var(--line-strong);
+    padding: 20px 2px 4px;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-  .doc-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-  .doc-tab {
-    background: #fdfdf9;
-    border: 1px solid #cfd5ce;
-    border-radius: 9px;
-    padding: 7px 11px;
-    font-size: 13px;
-    font-weight: 600;
+  .aff-question {
+    font: 400 24px/1.2 var(--serif);
+    letter-spacing: -0.4px;
+    margin: 0;
   }
-  .doc-tab.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-  .doc-tab .kb { font: 500 11px var(--mono); opacity: 0.85; }
-
-  .compare-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 16px;
-    align-items: start;
+  .aff-quote {
+    margin: 0;
+    font: 17px/1.6 var(--serif);
+    color: #2c3531;
+    padding-left: 16px;
+    border-left: 2.5px solid var(--green);
   }
-  .sheet-card {
-    background: #fffefa;
-    border: 1px solid #ced4cd;
-    border-radius: 10px;
-    box-shadow: 0 8px 22px rgba(24, 39, 29, 0.1);
-    overflow: hidden;
-  }
-  .sheet-card-bar {
-    padding: 10px 13px;
-    background: #f6f8f5;
-    border-bottom: 1px solid var(--line);
+  .aff-actions {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 10px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-  .sheet-card-bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sheet-card-bar .mono { font: 600 11.5px var(--mono); color: var(--emerald); flex-shrink: 0; white-space: nowrap; }
-  .sheet-card > img { width: 100%; max-height: 430px; object-fit: contain; background: #faf9f4; display: block; }
-  .sheet-text {
-    padding: 14px 16px;
-    font-size: 13.5px;
-    line-height: 1.52;
-    color: var(--ink);
-    white-space: pre-wrap;
-  }
-  .proof-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .token-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tok {
-    font: 600 12px var(--mono);
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--emerald-soft);
-    color: var(--emerald);
-    border: 1px solid #c3e2d8;
-  }
-  .tok.miss { background: var(--rust-soft); color: var(--rust); border-color: var(--rust-line); }
-  .stat-kv {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    font-size: 12.5px;
-    color: var(--ink-2);
-  }
-  .stat-kv div {
-    background: #f6f8f5;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 7px 9px;
-  }
-  .stat-kv b { display: block; color: var(--ink); font: 650 13px var(--mono); margin-top: 2px; }
-
-  .reassign-bar {
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-    display: flex;
-    gap: 8px;
-    align-items: center;
+    padding-top: 4px;
     flex-wrap: wrap;
-    font-size: 12.5px;
   }
-  .reassign-bar select, .reassign-bar input {
-    border: 1px solid var(--line-strong);
-    border-radius: 7px;
-    padding: 5px 8px;
+  .aff-note {
     font-size: 12.5px;
+    color: var(--ink-3);
+    margin-right: auto;
+  }
+  .btn-quiet { color: var(--ink-2); font-weight: 550; }
+  .btn-quiet:hover { color: var(--ink); }
+
+  /* Mode B: Single Document Inspection Sheet (Unboxed Desk Controls + Retained Highlight) */
+  .single-stage {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .stage-context {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stage-ctx-actions { display: flex; align-items: center; gap: 8px; }
+  .back-link {
+    padding: 4px 8px 4px 4px;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--ink-2);
+  }
+  .back-link:hover { color: var(--ink); }
+  .sheet-frame {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    background: var(--paper);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(20, 26, 23, 0.2), 0 16px 36px -12px rgba(20, 26, 23, 0.22);
+    overflow: hidden;
+  }
+  .sheet-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 245px);
+    width: auto;
+    height: auto;
     background: #fff;
   }
-  .raw-mini {
-    margin: 10px 13px 13px;
-    padding: 9px 11px;
-    background: #f4f6f3;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--ink-2);
-  }
-  .raw-mini img { width: 52px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line-strong); flex: none; }
-
-  /* Right Focused Decision Pane */
-  aside {
-    padding: 46px 46px 32px;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-  }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--emerald);
-    font-weight: 650;
-    font-size: 14px;
-  }
-  .eyebrow.rust { color: var(--rust); }
-
-  aside h1 {
-    font: 42px/1.1 var(--serif);
-    letter-spacing: -1.4px;
-    margin: 16px 0 14px;
+  .draft-paper {
+    width: 760px;
+    max-width: 100%;
+    padding: 32px 40px;
+    font-size: 15px;
+    line-height: 1.65;
     color: var(--ink);
+    white-space: pre-wrap;
+    min-height: 320px;
   }
-  .lead { font-size: 16px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+  .draft-paper h2 {
+    font: 400 22px/1.25 var(--serif);
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
 
-  .mobile-names {
-    display: none;
-    margin: 16px 0 4px;
-    padding: 12px 14px;
-    background: #f7f8f4;
-    border: 1px solid var(--line);
-    border-radius: 11px;
-    gap: 8px;
-    flex-direction: column;
-  }
-  .mobile-name-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; }
-  .mobile-name-row span { color: var(--ink-3); }
-  .mobile-scan-jump { border: none; padding: 4px 0 0; justify-content: flex-start; font-size: 13px; font-weight: 600; color: var(--emerald); }
-
-  .draft-card {
-    margin: 24px 0 20px;
-    background: #ffffff;
-    border: 1px solid #dcded7;
-    box-shadow: 0 3px 6px rgba(34, 51, 38, 0.04);
-    border-radius: 13px;
-    padding: 20px;
-  }
-  .draft-card-head { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 650; }
-  .draft-card-head svg { color: var(--emerald); width: 21px; height: 21px; }
-  .draft-quote {
-    font: 17px/1.55 var(--serif);
-    color: #37433e;
-    border-top: 1px solid #e3e5de;
-    margin: 14px 0 0;
-    padding-top: 14px;
-  }
-  .draft-foot { margin-top: 13px; font-size: 13px; color: var(--ink-3); }
-
-  .primary-btn {
+  /* Unboxed Flat Desk Hairline Bar (Zero Rounded Box / Zero Pill Chips) */
+  .doc-toolbar {
     width: 100%;
-    min-height: 52px;
-    background: var(--emerald);
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 650;
-    border: none;
-    box-shadow: 0 3px 6px rgba(0, 67, 50, 0.16);
-    text-decoration: none;
-    display: inline-flex;
+    border-top: 1px solid var(--line-strong);
+    padding-top: 11px;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    border-radius: 10px;
-    padding: 12px 18px;
+    gap: 9px;
+    flex-wrap: wrap;
+    font-size: 13px;
   }
-  .primary-btn:hover { background: var(--emerald-hover); }
-
-  .secondary-link {
-    margin-top: 14px;
-    border: none;
-    background: none;
-    color: #485a54;
-    font-size: 14px;
-    font-weight: 550;
-    padding: 8px 12px;
-    width: 100%;
+  .tb-mono { font: 600 12.5px var(--mono); color: var(--ink); }
+  .tb-div { width: 1px; height: 15px; background: var(--line-strong); }
+  .tb-toggle {
+    padding: 4px 8px;
+    font-size: 12.5px;
+    border-radius: 6px;
+    color: var(--ink-2);
   }
-  .secondary-link:hover { background: #f3f5f1; color: var(--ink); }
-
-  /* Ready File List */
-  .ready-list {
-    margin: 20px 0;
-    border: 1px solid #dcded7;
-    border-radius: 12px;
-    background: #ffffff;
-    overflow: hidden;
-  }
-  .ready-row {
-    display: flex;
+  .tb-toggle.active { background: rgba(11, 92, 73, 0.12); color: var(--green); font-weight: 600; }
+  .tb-toggle.warn { color: var(--rust); font-weight: 600; }
+  .tb-cap-wrap {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 11px 15px;
-    border-bottom: 1px solid #eceee8;
-    font-size: 13.5px;
+    gap: 4px;
+    font: 500 12px var(--mono);
+    color: var(--ink-2);
   }
-  .ready-row:last-child { border-bottom: none; }
-  .ready-name { font-weight: 600; color: var(--ink); }
-  .ready-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-  .ready-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-  .kb-tag { font: 600 12px var(--mono); color: var(--emerald); }
-  .pdf-link { font-size: 12.5px; font-weight: 600; color: var(--emerald); text-decoration: none; padding: 3px 7px; border-radius: 6px; }
-  .pdf-link:hover { background: var(--emerald-soft); }
+  .tb-input {
+    width: 58px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font: 600 12.5px var(--mono);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .tb-select {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 12.5px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .tb-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--green);
+    text-decoration: none;
+    padding: 4px 7px;
+    border-radius: 6px;
+  }
+  .tb-link:hover { background: rgba(11, 92, 73, 0.1); }
 
-  .missing-box {
-    margin-top: 12px;
-    padding: 10px 13px;
-    border-radius: 10px;
-    background: var(--rust-soft);
-    border: 1px solid var(--rust-line);
-    font-size: 13px;
-    color: #6e3d17;
+  .token-line {
+    font: 500 12px/1.6 var(--mono);
+    color: var(--green);
+    text-align: center;
+    max-width: 820px;
   }
-  .notice {
-    margin-top: 14px;
-    padding: 11px 13px;
-    border-radius: 10px;
+  .token-line .tok-sep { color: var(--line-strong); margin: 0 7px; }
+  .token-line .tok-miss { color: var(--rust); font-weight: 650; }
+
+  .err-toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #3a1911;
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 8px;
     font-size: 13px;
-    line-height: 1.45;
-    background: var(--rust-soft);
-    border: 1px solid var(--rust-line);
-    color: #6e3d17;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     display: none;
+    z-index: 120;
   }
-  .notice.show { display: block; }
+  .err-toast.show { display: block; }
 
-  /* Live SSE Streaming Overlay */
+  /* Live SSE Stream Overlay */
   .busy-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(253, 252, 248, 0.86);
-    backdrop-filter: blur(4px);
+    background: rgba(231, 229, 222, 0.84);
+    backdrop-filter: blur(3px);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 100;
   }
   .busy-overlay.show { display: flex; }
-  .busy-card {
-    background: #fffefa;
+  .busy-sheet {
+    background: var(--paper);
     border: 1px solid var(--line-strong);
-    border-radius: 16px;
-    padding: 26px 30px;
-    width: 460px;
-    max-width: calc(100vw - 32px);
-    box-shadow: 0 18px 42px rgba(24, 39, 29, 0.14);
+    border-radius: 8px;
+    padding: 22px 26px;
+    width: 420px;
+    max-width: calc(100vw - 28px);
+    box-shadow: 0 16px 40px rgba(20, 26, 23, 0.16);
   }
-  .busy-card h2 { font: 24px/1.2 var(--serif); margin: 0 0 12px; }
-  .trace-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
-  .trace-list li { display: flex; align-items: baseline; gap: 9px; }
-  .trace-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); flex: none; margin-top: 6px; }
+  .busy-sheet h2 { font: 400 20px/1.25 var(--serif); margin: 0 0 10px; }
+  .trace-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--ink-2); }
+  .trace-list li { display: flex; gap: 8px; align-items: baseline; }
+  .trace-list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: none; margin-top: 6px; }
 
-  /* Footer */
-  footer {
-    min-height: 72px;
-    padding: 12px 34px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    color: var(--ink-2);
-    background: var(--bg);
-    flex-shrink: 0;
-    flex-wrap: wrap;
-  }
-  .foot-btn { border: none; padding: 6px 8px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); gap: 8px; }
-  .foot-btn b { color: var(--ink); font-weight: 650; }
-  .foot-btn.ok svg { color: var(--emerald); }
-  .foot-end { margin-left: auto; color: var(--rust); }
-  .foot-end b { color: var(--ink); }
-  .foot-end svg { color: var(--rust); }
-
-  @media (max-width: 1080px) {
-    header { padding: 8px 14px; height: auto; min-height: 52px; flex-wrap: wrap; gap: 6px 10px; }
-    header .sep, #runLiveSampleBtn { display: none; }
-    .brand-title { font-size: 17px; }
-    .contract-trigger { padding: 4px 8px; font-size: 13.5px; }
-    .mode-pill { font-size: 11px; padding: 2px 8px; }
-    #addFilesBtn { padding: 7px 11px; font-size: 13.5px; }
-    .popover { left: 14px; top: 96px; }
-    main { grid-template-columns: 1fr; }
-    aside { order: 1; padding: 18px 16px 22px; }
-    aside h1 { font-size: 29px; margin: 10px 0 8px; }
-    .lead { font-size: 14.5px; }
-    .mobile-names { display: flex; margin: 12px 0 4px; padding: 10px 12px; gap: 6px; }
-    .draft-card { margin: 12px 0 14px; padding: 14px 16px; }
-    .draft-quote { font-size: 15px; margin-top: 10px; padding-top: 10px; }
-    .draft-foot { margin-top: 9px; font-size: 12px; }
-    .primary-btn { min-height: 48px; font-size: 15px; }
-    .secondary-link { margin-top: 8px; }
-    .desk { order: 2; border-right: none; border-top: 1px solid #cdd5cf; min-height: 500px; }
-    .compare-grid, .real-fan-grid { grid-template-columns: 1fr; }
-    footer { padding: 12px 16px; }
-    .foot-end { margin-left: 0; }
+  /* Mobile (390px): Single Top Bar + Compact All-Visible Tabs + Legible Snap Scans */
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    header { padding: 0 10px; gap: 5px; height: 48px; }
+    header button, header a { white-space: nowrap; font-size: 12px; padding: 5px 8px; }
+    .portal-trigger { padding: 4px 5px; min-width: 0; }
+    .brand, .slash, #runLiveBtn, .desktop-only { display: none; }
+    .trace-tag { font-size: 10.5px; margin-left: 0; white-space: nowrap; }
+    .popover { left: 10px; }
+    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .rail {
+      flex-direction: row;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 6px 8px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .rail-item {
+      width: auto;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 8px;
+      gap: 5px;
+    }
+    .rail-item.rail-affidavit { order: -1; }
+    .r-thumb, .r-icon-thumb, .r-sub, .rail-rule { display: none; }
+    .r-name { font-size: 12px; }
+    .desk { padding: 14px 12px 24px; gap: 16px; overflow: visible; align-items: stretch; }
+    .raw-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .raw-doc {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px;
+      background: var(--paper);
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(20, 26, 23, 0.14);
+    }
+    .raw-paper {
+      width: 68px;
+      flex: none;
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+    .raw-paper img { width: 100%; height: auto; }
+    .raw-cap { flex: 1; padding: 0; }
+    .raw-cap mark { font-size: 14px; }
+    .raw-doc::after {
+      content: "›";
+      font-size: 18px;
+      color: var(--ink-3);
+      padding-right: 4px;
+    }
+    .affidavit-sheet { padding: 16px 2px 4px; gap: 12px; }
+    .aff-question { font-size: 20px; }
+    .aff-quote { font-size: 14.5px; }
+    .aff-actions { gap: 8px; }
+    .aff-note { width: 100%; order: 3; }
+    .draft-paper { padding: 20px 18px; }
   }
 </style>
 </head>
@@ -706,77 +597,51 @@
 <header>
   <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
     <path fill="currentColor" d="M2 7h12l4 4h15v20H2Z"/>
-    <path fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m10 20 5 5 11-11"/>
-    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10l4 4h10"/>
+    <path fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m10 20 5 5 11-11"/>
   </svg>
-  <span class="brand-title">Packet Finisher</span>
-  <span class="sep"></span>
-
-  <button id="contractBtn" class="contract-trigger" type="button" aria-expanded="false" aria-haspopup="dialog">
-    <b id="portalNameLbl">Education loan</b>
-    <span class="muted">/ <span id="portalSubLbl">Co-applicant KYC</span></span>
-    <svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+  <span class="brand">Packet Finisher</span>
+  <span class="slash">/</span>
+  <button id="contractBtn" class="portal-trigger" type="button" aria-expanded="false" aria-haspopup="dialog">
+    <span id="portalNameLbl">Education loan</span>
+    <svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
   </button>
-  <span id="modePill" class="mode-pill" hidden></span>
+  <span id="modeTag" class="trace-tag"></span>
 
-  <div class="header-end">
-    <button id="runLiveSampleBtn" class="btn-quiet" hidden type="button">Run live sample</button>
-    <button id="addFilesBtn" type="button">
+  <div class="top-right">
+    <button id="runLiveBtn" type="button" hidden>Run live</button>
+    <button id="addFilesBtn" class="btn-outline" type="button">
       <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      Add files
+      <span>Add<span class="desktop-only"> files</span></span>
     </button>
+    <a id="headerZipBtn" class="btn-primary muted-ready" href="#" download>
+      <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+      <span id="headerZipLbl">ZIP</span>
+    </a>
     <input id="fileInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" hidden>
   </div>
 
-  <!-- Portal Contract & Rule Compiler Popover -->
-  <div id="contractPopover" class="popover" role="dialog" aria-label="Portal rules and contract compiler">
-    <div class="pop-title">Indian Portal Rules (Per-Slot KB &amp; Recency Caps)</div>
-    <div id="presetList" class="preset-list"></div>
-
-    <div class="paste-box">
-      <div class="pop-title">Or paste any portal's upload instructions</div>
-      <textarea id="pasteRulesInput" placeholder="e.g. PAN card PDF max 100 KB; Electricity bill under 150 KB within 90 days; Hindi or Kannada income certificate under 200 KB with English translation; College fee letter under 200 KB"></textarea>
-      <div class="pop-row">
-        <button id="loadFiveLangBtn" class="btn-quiet" type="button" style="padding:6px 8px;">Load 5-lang sample (HI·MR·TA·KN·BN)</button>
-        <button id="compileRulesBtn" class="btn-sm-emerald" type="button">Compile rules</button>
+  <div id="contractPopover" class="popover" role="dialog" aria-label="Portal rules">
+    <div id="presetList"></div>
+    <div class="pop-sep"></div>
+    <div class="paste-wrap">
+      <textarea id="pasteRulesInput" placeholder="Paste portal upload rules…"></textarea>
+      <div class="pop-foot">
+        <button id="fiveLangBtn" type="button" style="font-size:12.5px;color:var(--ink-2);">Sample (HI·MR·TA·KN·BN)</button>
+        <button id="compileRulesBtn" class="btn-primary" type="button">Compile</button>
       </div>
     </div>
   </div>
 </header>
 
-<main>
-  <section id="desk" class="desk" aria-label="Document desk">
-    <div class="desk-chrome">
-      <div class="view-menu-wrap">
-        <button id="viewMenuBtn" class="chip-btn" type="button" aria-expanded="false" aria-haspopup="menu">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
-          <span id="viewMenuLabel">Compare scans</span>
-          <svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
-        </button>
-        <div id="viewDropdown" class="view-dropdown" role="menu">
-          <button class="view-opt active" data-view="fan" role="menuitem"><span>Compare scans (real bbox)</span><small id="fanCount">3 docs</small></button>
-          <button class="view-opt" data-view="proof" role="menuitem"><span>OCR &amp; compression proof</span><small id="origCount">4 PDFs</small></button>
-          <button class="view-opt" data-view="excluded" role="menuitem"><span>Excluded expired file</span><small id="excCount">1 held</small></button>
-        </div>
-      </div>
+<div class="shell">
+  <nav id="fileRail" class="rail" aria-label="Packet files"></nav>
+  <main id="desk" class="desk" aria-live="polite"></main>
+</div>
 
-      <div class="zoom-pill" id="zoomControls" aria-label="Zoom controls">
-        <button id="zoomOutBtn" type="button" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <span id="zoomVal" class="zoom-val">100%</span>
-        <button id="zoomInBtn" type="button" aria-label="Zoom in"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div>
-    </div>
-
-    <div id="deskStage" class="desk-stage"></div>
-  </section>
-
-  <aside id="decisionPane" aria-live="polite"></aside>
-</main>
-
-<footer id="packetFooter"></footer>
+<div id="errToast" class="err-toast" role="alert"></div>
 
 <div id="busyOverlay" class="busy-overlay" role="status" aria-live="assertive">
-  <div class="busy-card">
+  <div class="busy-sheet">
     <h2 id="busyTitle">Preparing packet…</h2>
     <ul id="busyTrace" class="trace-list"></ul>
   </div>
@@ -789,10 +654,9 @@ const state = {
   activeContract: null,
   bundle: 'default',
   liveConfigured: false,
-  view: 'fan',       // 'fan' | 'proof' | 'excluded'
-  selectedDocIdx: 0,
-  zoom: 100,
-  errorMsg: '',
+  selected: 'affidavit', // 'affidavit' | doc.id | exc.id
+  sheetMode: 'compressed', // 'compressed' | 'raw' | 'draft'
+  showTokens: true,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -805,18 +669,45 @@ function esc(s) {
     .replaceAll('"', '&quot;');
 }
 
+function showError(msg) {
+  const el = $('errToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showError._t);
+  showError._t = setTimeout(() => el.classList.remove('show'), 5000);
+}
+
 function showBusy(title, lines = []) {
   $('busyTitle').textContent = title;
-  $('busyTrace').innerHTML = lines.map((l) => `<li><span class="trace-dot"></span><span>${esc(l)}</span></li>`).join('');
+  $('busyTrace').innerHTML = lines.map((l) => `<li>${esc(l)}</li>`).join('');
   $('busyOverlay').classList.add('show');
 }
-function appendBusyLine(line) {
+function appendBusy(line) {
   const li = document.createElement('li');
-  li.innerHTML = `<span class="trace-dot"></span><span>${esc(line)}</span>`;
+  li.textContent = line;
   $('busyTrace').appendChild(li);
 }
-function hideBusy() {
-  $('busyOverlay').classList.remove('show');
+function hideBusy() { $('busyOverlay').classList.remove('show'); }
+
+function shortName(doc) {
+  const base = doc.slot_label
+    .replace(/Identity Card|Demand Letter|Certificate|Address Proof|Electricity/gi, (m) => ({
+      'Identity Card': '',
+      'Demand Letter': '',
+      'Certificate': '',
+      'Address Proof': 'Bill',
+      'Electricity': 'Bill',
+    }[m] ?? m))
+    .replace(/\s+/g, ' ')
+    .trim() || doc.slot_label;
+  const lang = doc.language_code && doc.language_code !== 'en-IN' ? ` · ${doc.language_code.split('-')[0].toUpperCase()}` : '';
+  return `${base}${lang}`;
+}
+
+function bboxStyle(bb) {
+  if (!Array.isArray(bb) || bb.length !== 4) return '';
+  const [x0, y0, x1, y1] = bb;
+  return `left:${(x0*100).toFixed(1)}%;top:${(y0*100).toFixed(1)}%;width:${((x1-x0)*100).toFixed(1)}%;height:${((y1-y0)*100).toFixed(1)}%;`;
 }
 
 async function init() {
@@ -825,50 +716,41 @@ async function init() {
     state.liveConfigured = Boolean(h.live_api_configured);
     state.contracts = h.contracts || [];
     state.activeContract = state.contracts[0] || null;
-    $('runLiveSampleBtn').hidden = !state.liveConfigured;
-    renderPresets();
+    $('runLiveBtn').hidden = !state.liveConfigured;
   } catch (_) {}
   await loadSample({ live: false });
 }
 
 function renderPresets() {
-  const list = $('presetList');
-  list.innerHTML = state.contracts.map((c) => {
-    const capPills = c.slots.map((s) => {
-      const shortLbl = s.label.split(/[\s/(]+/)[0];
-      return `<span class="preset-cap-pill">${esc(shortLbl)} ≤${s.max_kb}K${s.max_age_days ? ` · <${s.max_age_days}d` : ''}</span>`;
-    }).join('');
+  $('presetList').innerHTML = state.contracts.map((c) => {
+    const caps = c.slots.map((s) => `${s.label.split(/[\s/(]+/)[0]} ≤${s.max_kb}K${s.max_age_days ? ` <${s.max_age_days}d` : ''}`).join(' · ');
     const active = state.activeContract && state.activeContract.id === c.id;
     return `
-      <button type="button" class="preset-btn ${active ? 'active' : ''}" data-cid="${esc(c.id)}">
-        <div><strong>${esc(c.name)} — ${esc(c.subtitle)}</strong><small>${esc(c.description || '')}</small></div>
-        <div class="preset-caps">${capPills}</div>
+      <button type="button" class="preset-row ${active ? 'active' : ''}" data-cid="${esc(c.id)}">
+        <strong>${esc(c.name)}</strong>
+        <span class="caps">${esc(caps)}</span>
       </button>`;
   }).join('');
-  list.querySelectorAll('.preset-btn').forEach((btn) => {
+  $('presetList').querySelectorAll('.preset-row').forEach((btn) => {
     btn.addEventListener('click', () => {
       const c = state.contracts.find((x) => x.id === btn.dataset.cid);
       if (!c) return;
       state.activeContract = c;
-      closeContractPopover();
+      closePopover();
       loadSample({ live: false, contract: c, bundle: state.bundle });
     });
   });
 }
 
-function closeContractPopover() {
+function closePopover() {
   $('contractPopover').classList.remove('open');
   $('contractBtn').setAttribute('aria-expanded', 'false');
 }
 
-async function compileCustomRules() {
+async function compileRules() {
   const raw = $('pasteRulesInput').value.trim();
-  if (raw.length < 8) {
-    state.errorMsg = 'Paste at least one portal upload requirement (e.g. PAN PDF max 100 KB).';
-    renderAside();
-    return;
-  }
-  showBusy('Compiling portal rules…', ['Parsing per-slot format, KB limits, and recency constraints via Sarvam 105B…']);
+  if (raw.length < 8) { showError('Paste at least one portal upload rule.'); return; }
+  showBusy('Compiling rules…', ['Parsing per-slot byte caps and recency constraints via Sarvam 105B…']);
   try {
     const r = await fetch('/api/contract/compile', {
       method: 'POST',
@@ -876,13 +758,12 @@ async function compileCustomRules() {
       body: JSON.stringify({ requirements_text: raw }),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || 'Could not compile rules.');
+    if (!r.ok) throw new Error(data.detail || 'Rule compilation failed.');
     state.activeContract = data.contract;
-    closeContractPopover();
+    closePopover();
     await loadSample({ live: false, contract: data.contract, bundle: state.bundle });
   } catch (err) {
-    state.errorMsg = err.message;
-    renderAside();
+    showError(err.message);
   } finally {
     hideBusy();
   }
@@ -890,7 +771,6 @@ async function compileCustomRules() {
 
 async function loadSample({ live = false, contract = state.activeContract, bundle = state.bundle } = {}) {
   state.bundle = bundle;
-  state.errorMsg = '';
   if (live) {
     const fd = new FormData();
     fd.append('use_sample', 'true');
@@ -899,7 +779,7 @@ async function loadSample({ live = false, contract = state.activeContract, bundl
     await runStreamedJob(fd, 'Running live Sarvam pipeline…');
     return;
   }
-  showBusy('Compiling sample packet…', ['Vision-cropping scans and packing strictly under per-slot KB limits…']);
+  showBusy('Preparing sample…', ['Cropping scans and compressing to per-slot limits…']);
   try {
     const r = await fetch('/api/sample', {
       method: 'POST',
@@ -912,15 +792,14 @@ async function loadSample({ live = false, contract = state.activeContract, bundl
       }),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || 'Could not prepare sample packet.');
+    if (!r.ok) throw new Error(data.detail || 'Could not load sample.');
     state.session = data;
     state.activeContract = data.contract;
-    state.view = 'fan';
-    state.selectedDocIdx = Math.max(0, data.documents.findIndex((d) => d.rotation_cw > 0 || d.has_en_draft));
+    state.selected = data.name_variants.length >= 2 ? 'affidavit' : (data.documents[0]?.id || 'affidavit');
+    state.sheetMode = 'compressed';
     render();
   } catch (err) {
-    state.errorMsg = err.message;
-    render();
+    showError(err.message);
   } finally {
     hideBusy();
   }
@@ -932,55 +811,44 @@ async function uploadFiles(fileList) {
   for (const f of fileList) fd.append('files', f);
   if (state.activeContract) fd.append('contract_json', JSON.stringify(state.activeContract));
   fd.append('verify_ocr', 'true');
-  await runStreamedJob(fd, 'Finishing your packet…');
+  await runStreamedJob(fd, 'Finishing packet…');
   $('fileInput').value = '';
 }
 
 async function runStreamedJob(formData, title) {
-  state.errorMsg = '';
-  showBusy(title, ['Starting concurrent Sarvam agent pipeline…']);
+  showBusy(title, ['Starting Sarvam Document AI, Mayura, Prism, and 105B…']);
   try {
     const startRes = await fetch('/api/jobs/start', { method: 'POST', body: formData });
     const startData = await startRes.json();
     if (!startRes.ok) throw new Error(startData.detail || 'Could not start job.');
-
     await new Promise((resolve, reject) => {
       const es = new EventSource(`/api/jobs/${startData.job_id}/events`);
-      es.addEventListener('progress', (ev) => {
-        const d = JSON.parse(ev.data);
-        appendBusyLine(d.detail);
-      });
+      es.addEventListener('progress', (ev) => appendBusy(JSON.parse(ev.data).detail));
       es.addEventListener('done', (ev) => {
         es.close();
-        const d = JSON.parse(ev.data);
-        state.session = d.session;
-        state.activeContract = d.session.contract;
-        state.view = d.session.name_variants.length >= 2 ? 'fan' : 'proof';
-        state.selectedDocIdx = 0;
+        const sess = JSON.parse(ev.data).session;
+        state.session = sess;
+        state.activeContract = sess.contract;
+        state.selected = sess.name_variants.length >= 2 ? 'affidavit' : (sess.documents[0]?.id || 'affidavit');
+        state.sheetMode = 'compressed';
         resolve();
       });
       es.addEventListener('error', (ev) => {
         es.close();
-        try {
-          const d = JSON.parse(ev.data);
-          reject(new Error(d.detail || 'Live Sarvam job failed.'));
-        } catch (_) {
-          reject(new Error('Connection lost while streaming Sarvam job.'));
-        }
+        try { reject(new Error(JSON.parse(ev.data).detail || 'Pipeline failed.')); }
+        catch (_) { reject(new Error('Stream disconnected.')); }
       });
     });
     render();
   } catch (err) {
-    state.errorMsg = err.message;
-    render();
+    showError(err.message);
   } finally {
     hideBusy();
   }
 }
 
-async function submitDecision(decision) {
+async function setDecision(decision) {
   if (!state.session) return;
-  state.errorMsg = '';
   try {
     const r = await fetch(`/api/sessions/${state.session.session_id}/decision`, {
       method: 'POST',
@@ -988,18 +856,16 @@ async function submitDecision(decision) {
       body: JSON.stringify({ decision }),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || 'Could not update decision.');
+    if (!r.ok) throw new Error(data.detail || 'Decision update failed.');
     state.session = data;
     render();
   } catch (err) {
-    state.errorMsg = err.message;
-    render();
+    showError(err.message);
   }
 }
 
-async function reassignDoc(docId, slotId, maxKb) {
+async function repackDoc(docId, slotId, maxKb) {
   if (!state.session) return;
-  state.errorMsg = '';
   try {
     const r = await fetch(`/api/sessions/${state.session.session_id}/reassign`, {
       method: 'POST',
@@ -1007,433 +873,276 @@ async function reassignDoc(docId, slotId, maxKb) {
       body: JSON.stringify({ doc_id: docId, slot_id: slotId, max_kb: Number(maxKb) || null }),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || 'Re-compression failed.');
+    if (!r.ok) throw new Error(data.detail || 'Repack failed.');
     state.session = data;
     render();
   } catch (err) {
-    state.errorMsg = err.message;
-    renderAside();
+    showError(err.message);
   }
 }
 
 function renderHeader() {
   const s = state.session;
-  const c = state.activeContract || (s && s.contract);
-  if (c) {
-    $('portalNameLbl').textContent = c.name;
-    $('portalSubLbl').textContent = c.subtitle || `${c.slots.length} slots`;
-  }
+  const c = state.activeContract || s?.contract;
+  if (c) $('portalNameLbl').textContent = c.name;
   renderPresets();
-  const pill = $('modePill');
-  if (!s) { pill.hidden = true; return; }
-  pill.hidden = false;
+  if (!s) return;
+
+  const tag = $('modeTag');
   if (s.mode === 'live') {
-    pill.textContent = `Live · ${s.timings.total_s} s`;
-    pill.className = 'mode-pill live';
+    tag.textContent = `live · ${s.timings.total_s}s`;
+    tag.className = 'trace-tag live';
   } else {
-    pill.textContent = state.bundle === 'five_lang' ? '5-lang sample' : 'Sample packet';
-    pill.className = 'mode-pill';
+    tag.textContent = state.bundle === 'five_lang' ? '5-lang sample' : 'sample';
+    tag.className = 'trace-tag';
   }
+
+  const count = s.documents.length + (s.affidavit_decision === 'include' ? 1 : 0);
+  const zipBtn = $('headerZipBtn');
+  zipBtn.href = `/api/sessions/${encodeURIComponent(s.session_id)}/zip`;
+  zipBtn.setAttribute('download', s.zip_filename);
+  const sizePart = s.affidavit_decision === 'include' ? `<span class="desktop-only"> · ${s.zip_kb} KB</span>` : '';
+  $('headerZipLbl').innerHTML = `<span class="desktop-only">Download </span>ZIP · ${count}${sizePart}`;
+  zipBtn.classList.toggle('muted-ready', s.affidavit_decision === 'pending');
 }
 
-function bboxStyle(bb) {
-  if (!Array.isArray(bb) || bb.length !== 4) return '';
-  const [x0, y0, x1, y1] = bb;
-  return `left:${(x0*100).toFixed(1)}%;top:${(y0*100).toFixed(1)}%;width:${((x1-x0)*100).toFixed(1)}%;height:${((y1-y0)*100).toFixed(1)}%;`;
+function renderRail() {
+  const s = state.session;
+  const rail = $('fileRail');
+  if (!s) { rail.innerHTML = ''; return; }
+
+  const docRows = s.documents.map((d) => {
+    const ov = d.ocr_verification || {};
+    const dotCls = ov.needs_legibility_review || d.slot_ambiguous ? 'warn' : 'ok';
+    const active = state.selected === d.id;
+    return `
+      <button type="button" class="rail-item ${active ? 'active' : ''}" data-sel="${esc(d.id)}">
+        <img class="r-thumb" src="${d.preview_data_url}" alt="">
+        <span class="r-mid">
+          <div class="r-name">${esc(shortName(d))}</div>
+          <div class="r-sub">${d.size_kb}/${d.max_kb}K</div>
+        </span>
+        <span class="dot ${dotCls}" title="${ov.verified ? `${ov.survived}/${ov.total} OCR verified` : 'Review'}"></span>
+      </button>`;
+  }).join('');
+
+  const affRow = s.name_variants.length >= 2 ? `
+    <div class="rail-rule"></div>
+    <button type="button" class="rail-item rail-affidavit ${state.selected === 'affidavit' ? 'active' : ''}" data-sel="affidavit">
+      <span class="r-icon-thumb"><svg class="ic" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h4"/></svg></span>
+      <span class="r-mid">
+        <div class="r-name">Affidavit</div>
+        ${s.affidavit_decision === 'include' ? `<div class="r-sub">${s.affidavit_kb}K · in ZIP</div>` : s.affidavit_decision === 'different_people' ? `<div class="r-sub">withheld</div>` : ''}
+      </span>
+      <span class="dot ${s.affidavit_decision === 'include' ? 'ok' : s.affidavit_decision === 'different_people' ? 'err' : 'warn'}"></span>
+    </button>` : '';
+
+  const excRows = s.excluded.length ? `
+    <div class="rail-rule"></div>
+    ${s.excluded.map((e) => `
+      <button type="button" class="rail-item excluded ${state.selected === e.id ? 'active' : ''}" data-sel="${esc(e.id)}">
+        <img class="r-thumb" src="${e.preview_data_url}" alt="">
+        <span class="r-mid">
+          <div class="r-name">${esc(e.slot_label)}</div>
+          <div class="r-sub">${e.age_days || '>90'}d · held</div>
+        </span>
+        <span class="dot err"></span>
+      </button>
+    `).join('')}` : '';
+
+  rail.innerHTML = `${docRows}${affRow}${excRows}`;
+
+  rail.querySelectorAll('.rail-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.selected = btn.dataset.sel;
+      state.sheetMode = 'compressed';
+      render();
+    });
+  });
 }
 
 function renderDesk() {
   const s = state.session;
-  const stage = $('deskStage');
-  if (!s) { stage.innerHTML = ''; return; }
+  const desk = $('desk');
+  if (!s) { desk.innerHTML = ''; return; }
 
-  const idDocs = s.documents.filter((d) => d.check_identity && d.holder_name);
-  const fanDocs = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 4);
+  // 1. Affidavit Review Sheet (3 Raw Physical Scans + 1 Clean Declaration Sheet)
+  if (state.selected === 'affidavit') {
+    const idDocs = s.documents.filter((d) => d.check_identity && d.holder_name);
+    const scans = idDocs.length >= 2 ? idDocs : s.documents.slice(0, 3);
 
-  $('fanCount').textContent = `${fanDocs.length} scans`;
-  $('origCount').textContent = `${s.documents.length} PDFs`;
-  $('excCount').textContent = s.excluded.length ? `${s.excluded.length} held` : 'None';
-  $('zoomControls').style.visibility = state.view === 'fan' ? 'visible' : 'hidden';
-
-  const labels = {
-    fan: `${fanDocs.length} name scans · ${s.documents.length} in packet`,
-    proof: 'OCR & compression proof',
-    excluded: 'Excluded expired file',
-  };
-  $('viewMenuLabel').textContent = labels[state.view];
-  document.querySelectorAll('.view-opt').forEach((el) => el.classList.toggle('active', el.dataset.view === state.view));
-
-  if (state.view === 'fan') {
-    const scale = state.zoom / 100;
-    const cards = fanDocs.map((d, idx) => {
-      const ov = d.ocr_verification || {};
-      const ocrTxt = ov.verified
-        ? `✓ ${ov.survived}/${ov.total} OCR`
-        : ov.needs_legibility_review
-          ? `⚠ ${ov.survived}/${ov.total} OCR — inspect`
-          : 'Compressed';
-      const bbHtml = d.name_bbox_norm ? `<div class="bbox-hl" style="${bboxStyle(d.name_bbox_norm)}"></div>` : '';
-      const docIdx = s.documents.findIndex((x) => x.id === d.id);
+    const rawCards = scans.map((d) => {
+      const bb = d.name_bbox_norm ? `<div class="bbox-hl" style="${bboxStyle(d.name_bbox_norm)}"></div>` : '';
       return `
-        <article class="scan-card tilt-${idx % 3}" data-inspect-idx="${docIdx}" tabindex="0" role="button" aria-label="Inspect ${esc(d.slot_label)} (${d.size_kb} KB of ${d.max_kb} KB)">
-          <div class="scan-card-head">
-            <strong>${esc(d.slot_label)} · ${esc(d.language_label)}</strong>
-            <span class="kb-chip">${d.size_kb} / ${d.max_kb} KB</span>
+        <button type="button" class="raw-doc" data-open-doc="${esc(d.id)}" aria-label="Inspect ${esc(d.slot_label)}">
+          <div class="raw-paper">
+            <img src="${d.preview_data_url}" alt="${esc(d.slot_label)}">
+            ${bb}
           </div>
-          <div class="scan-img-stage">
-            <img src="${d.preview_data_url}" alt="${esc(d.slot_label)} real scan">
-            ${bbHtml}
-          </div>
-          <div class="scan-card-foot">
-            <mark class="hl">${esc(d.holder_name || d.id_number || d.source_filename)}</mark>
-            <span class="ocr-pill ${ov.needs_legibility_review ? 'warn' : ''}">${esc(ocrTxt)}</span>
-          </div>
-        </article>`;
+          <div class="raw-cap"><mark>${esc(d.holder_name)}</mark></div>
+        </button>`;
     }).join('');
 
-    stage.innerHTML = `<div class="real-fan-wrap" style="transform:scale(${scale});"><div class="real-fan-grid">${cards}</div></div>`;
-    stage.querySelectorAll('.scan-card').forEach((el) => {
-      const openProof = () => {
-        state.selectedDocIdx = Number(el.dataset.inspectIdx);
-        state.view = 'proof';
-        renderDesk();
-      };
-      el.addEventListener('click', openProof);
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProof(); } });
-    });
-    return;
-  }
-
-  if (state.view === 'proof') {
-    const doc = s.documents[state.selectedDocIdx] || s.documents[0];
-    if (!doc) { stage.innerHTML = '<p>No compiled documents yet.</p>'; return; }
-    const tabs = s.documents.map((d, i) => `
-      <button type="button" class="doc-tab ${i === state.selectedDocIdx ? 'active' : ''}" data-doc-idx="${i}">
-        ${esc(d.slot_label)} <span class="kb">${d.size_kb}/${d.max_kb} KB</span>
-      </button>
-    `).join('');
-
-    const ov = doc.ocr_verification || {};
-    const tokBadges = (ov.tokens || []).map((t) => `<span class="tok ${t.survived ? '' : 'miss'}">${t.survived ? '✓' : '✗'} ${esc(t.token)}</span>`).join('');
-    const slotOptions = s.contract.slots.map((sl) => `<option value="${esc(sl.id)}" ${sl.id === doc.slot_id ? 'selected' : ''}>${esc(sl.label)} (≤${sl.max_kb} KB)</option>`).join('');
-
-    const rawInset = doc.raw_preview_data_url ? `
-      <div class="raw-mini">
-        <img src="${doc.raw_preview_data_url}" alt="Original rotated upload">
-        <div><b>Uploaded rotated ${doc.rotation_cw}°</b><br>Document AI detected orientation; PyMuPDF deskewed, Vision-cropped, and compressed to ${doc.size_kb} KB.</div>
-      </div>` : '';
-
-    const draftBlock = doc.has_en_draft ? `
-      <div class="sheet-card">
-        <div class="sheet-card-bar">
-          <span>Attached English draft (Mayura v1)</span>
-          <span class="mono">formal · intl numerals</span>
-        </div>
-        <div class="sheet-text">${esc(doc.translation_en)}</div>
-      </div>` : '';
-
-    const strategyLabel = doc.compression.strategy === 'grayscale_adaptive'
-      ? 'High-contrast grayscale'
-      : doc.compression.strategy === 'passthrough'
-        ? 'Original PDF kept'
-        : 'Color scan';
-    const strategyFull = strategyLabel + (doc.compression.vision_cropped ? ' · Vision-cropped' : '');
-
-    stage.innerHTML = `
-      <div class="inspector-view">
-        <div class="doc-tabs">${tabs}</div>
-        <div class="compare-grid">
-          <div class="sheet-card">
-            <div class="sheet-card-bar">
-              <span>Compressed output: ${esc(doc.output_filename)}</span>
-              <span class="mono">${doc.size_kb} / ${doc.max_kb} KB</span>
-            </div>
-            <img src="${doc.compressed_preview_data_url || doc.preview_data_url}" alt="${esc(doc.slot_label)} compressed output">
-            ${rawInset}
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div class="sheet-card">
-              <div class="sheet-card-bar">
-                <span>Post-Compression OCR Check (Page 1)</span>
-                <span class="mono" style="${ov.needs_legibility_review ? 'color:var(--rust)' : ''}">${ov.verified ? `${ov.survived}/${ov.total} verified` : ov.needs_legibility_review ? `⚠ ${ov.survived}/${ov.total} — inspect` : 'Compiled'}</span>
-              </div>
-              <div class="proof-body">
-                <div class="stat-kv">
-                  <div>Byte reduction<b>${doc.raw_kb} KB → ${doc.size_kb} KB</b></div>
-                  <div>Compression<b>${esc(strategyFull)}</b></div>
-                </div>
-                <div class="token-list">${tokBadges || '<span class="tok">Vector / digital PDF</span>'}</div>
-                <div class="reassign-bar">
-                  <select id="slotSelect" aria-label="Portal slot">${slotOptions}</select>
-                  <input id="capInput" type="number" min="40" max="5000" value="${doc.max_kb}" style="width:78px;" aria-label="Max KB cap">
-                  <button id="repackBtn" type="button" style="padding:6px 10px;font-size:12.5px;">Re-pack</button>
-                </div>
-              </div>
-            </div>
-            ${draftBlock}
-          </div>
-        </div>
-      </div>`;
-
-    stage.querySelectorAll('.doc-tab').forEach((btn) => {
-      btn.addEventListener('click', () => { state.selectedDocIdx = Number(btn.dataset.docIdx); renderDesk(); });
-    });
-    $('repackBtn').addEventListener('click', () => reassignDoc(doc.id, $('slotSelect').value, $('capInput').value));
-    return;
-  }
-
-  if (state.view === 'excluded') {
-    const exc = s.excluded[0];
-    if (!exc) {
-      stage.innerHTML = '<div class="inspector-view"><div class="sheet-card"><div class="sheet-text">No files were excluded. Every document passed portal recency rules.</div></div></div>';
-      return;
+    const qCount = scans.length === 3 ? 'three' : scans.length;
+    let heading = `Do these ${qCount} names refer to one person?`;
+    let actions = '';
+    if (s.affidavit_decision === 'pending') {
+      actions = `
+        <span class="aff-note">Draft · sign before upload</span>
+        <button id="differentPeopleBtn" class="btn-quiet" type="button">Different people</button>
+        <button id="confirmAffidavitBtn" class="btn-primary" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+          Same person — add draft
+        </button>`;
+    } else if (s.affidavit_decision === 'include') {
+      heading = 'One-and-Same-Person Affidavit';
+      actions = `
+        <span class="aff-note">Sign before upload</span>
+        <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/99_One_and_Same_Person_Affidavit_Draft.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+        <button id="reopenReviewBtn" class="btn-quiet" type="button">Remove</button>`;
+    } else {
+      heading = 'Affidavit withheld';
+      actions = `
+        <span class="aff-note">Names marked as different people</span>
+        <button id="undoDifferentBtn" class="btn-quiet" type="button">Same person</button>
+        <button id="replaceFilesBtn" class="btn-outline" type="button">Upload matching files</button>`;
     }
-    stage.innerHTML = `
-      <div class="inspector-view">
-        <div class="compare-grid">
-          <div class="sheet-card">
-            <div class="sheet-card-bar">
-              <span>${esc(exc.source_filename)} (${esc(exc.language_label)})</span>
-              <span class="mono" style="color:var(--rust)">Held out · ${esc(exc.bill_date)}</span>
-            </div>
-            <img src="${exc.preview_data_url}" alt="Excluded ${esc(exc.slot_label)}">
-          </div>
-          <div class="sheet-card">
-            <div class="sheet-card-bar">
-              <span>Deterministic Recency Check</span>
-              <span class="mono" style="color:var(--rust)">&gt;${exc.max_age_days || 90} days old</span>
-            </div>
-            <div class="sheet-text"><b>${esc(exc.reason)}</b>\n\nHeld out of the upload ZIP so the portal does not auto-reject the packet.\n\n<b>Formal English reading (Mayura v1):</b>\n${esc(exc.translation_en || '')}</div>
-          </div>
-        </div>
-      </div>`;
-  }
-}
 
-function renderAside() {
-  const s = state.session;
-  const pane = $('decisionPane');
-  if (!s) {
-    pane.innerHTML = `<p class="lead">Loading packet…</p><div class="notice ${state.errorMsg ? 'show' : ''}">${esc(state.errorMsg)}</div>`;
+    desk.innerHTML = `
+      <div class="raw-strip">${rawCards}</div>
+      <section class="affidavit-sheet">
+        <h1 class="aff-question">${heading}</h1>
+        <p class="aff-quote">“${esc(s.affidavit_statement)}”</p>
+        <div class="aff-actions">${actions}</div>
+      </section>`;
+
+    desk.querySelectorAll('[data-open-doc]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.selected = el.dataset.openDoc;
+        state.sheetMode = 'compressed';
+        render();
+      });
+    });
+    if ($('confirmAffidavitBtn')) $('confirmAffidavitBtn').addEventListener('click', () => setDecision('include'));
+    if ($('differentPeopleBtn')) $('differentPeopleBtn').addEventListener('click', () => setDecision('different_people'));
+    if ($('reopenReviewBtn')) $('reopenReviewBtn').addEventListener('click', () => setDecision('pending'));
+    if ($('undoDifferentBtn')) $('undoDifferentBtn').addEventListener('click', () => setDecision('pending'));
+    if ($('replaceFilesBtn')) $('replaceFilesBtn').addEventListener('click', () => $('fileInput').click());
     return;
   }
 
-  const errHtml = `<div class="notice ${state.errorMsg ? 'show' : ''}">${esc(state.errorMsg)}</div>`;
-  const missingHtml = s.missing_slots.length ? `
-    <div class="missing-box">
-      <b>Missing required slot${s.missing_slots.length > 1 ? 's' : ''}:</b>
-      ${s.missing_slots.map((m) => `${esc(m.label)} (≤${m.max_kb} KB)`).join(', ')}
-    </div>` : '';
-
-  if (s.affidavit_decision === 'pending') {
-    const n = s.name_variants.length;
-    const countPhrase = n === 3 ? 'all three names' : `all ${n} names`;
-    const variantDesc = s.name_variants.map((v) => `${v.doc_label} (${v.name})`).join(' · ');
-    const mobileRows = s.name_variants.slice(0, 4).map((v) => `
-      <div class="mobile-name-row">
-        <span>${esc(v.doc_label)}</span>
-        <mark class="hl">${esc(v.name)}</mark>
-      </div>
-    `).join('');
-
-    pane.innerHTML = `
-      <div class="eyebrow">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21a8 7 0 0 1 12-6M15 18l2 2 5-6"/></svg>
-        Final review
-      </div>
-      <h1>Do ${countPhrase}<br>refer to one person?</h1>
-      <p class="lead">These scans use different scripts or abbreviated initials across your packet. Confirm below to include a pre-filled declaration.</p>
-
-      <div class="mobile-names" aria-label="Detected names across source scans">
-        ${mobileRows}
-        <button id="mobileScanJumpBtn" class="mobile-scan-jump" type="button">Inspect compressed scans &amp; OCR proof ↓</button>
-      </div>
-
-      <div class="draft-card">
-        <div class="draft-card-head">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5ZM14 2v6h5M9 12h6M9 16h4"/></svg>
-          One-and-Same-Person affidavit
+  // 2. Excluded Document Inspection
+  const exc = s.excluded.find((e) => e.id === state.selected);
+  if (exc) {
+    const body = state.sheetMode === 'draft' && exc.translation_en
+      ? `<div class="draft-paper"><h2>${esc(exc.slot_label)} — English draft</h2>${esc(exc.translation_en)}</div>`
+      : `<img src="${exc.preview_data_url}" alt="${esc(exc.slot_label)}">`;
+    desk.innerHTML = `
+      <div class="single-stage">
+        ${s.name_variants.length >= 2 ? `<div class="stage-context"><button type="button" class="back-link" data-back-affidavit>← Compare names</button></div>` : ''}
+        <div class="sheet-frame">${body}</div>
+        <div class="doc-toolbar">
+          <span class="tb-mono" style="color:var(--rust);">Excluded · ${esc(exc.bill_date)} (${exc.age_days}d &gt; ${exc.max_age_days || 90}d limit)</span>
+          ${exc.translation_en ? `
+            <span class="tb-div"></span>
+            <button type="button" class="tb-toggle ${state.sheetMode !== 'draft' ? 'active' : ''}" data-sm="compressed">Scan</button>
+            <button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="draft">English draft</button>` : ''}
         </div>
-        <p class="draft-quote">“${esc(s.affidavit_statement)}”</p>
-        <div class="draft-foot">English draft · Review and sign before submission</div>
-      </div>
-
-      <button id="confirmAffidavitBtn" class="primary-btn" type="button">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
-        Yes, add affidavit draft to packet
-      </button>
-      <button id="differentPeopleBtn" class="secondary-link" type="button">These are different people</button>
-      ${missingHtml}
-      ${errHtml}
-    `;
-    $('confirmAffidavitBtn').addEventListener('click', () => submitDecision('include'));
-    $('differentPeopleBtn').addEventListener('click', () => submitDecision('different_people'));
-    $('mobileScanJumpBtn').addEventListener('click', () => {
-      state.view = 'proof';
-      renderDesk();
-      $('desk').scrollIntoView({ behavior: 'smooth' });
+      </div>`;
+    desk.querySelector('[data-back-affidavit]')?.addEventListener('click', () => { state.selected = 'affidavit'; render(); });
+    desk.querySelectorAll('[data-sm]').forEach((b) => {
+      b.addEventListener('click', () => { state.sheetMode = b.dataset.sm; renderDesk(); });
     });
     return;
   }
 
-  if (s.affidavit_decision === 'different_people') {
-    pane.innerHTML = `
-      <div class="eyebrow rust">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
-        Hold upload
-      </div>
-      <h1>Affidavit withheld.</h1>
-      <p class="lead">No One-and-Same-Person declaration was added because these documents belong to different people. Upload matching files before submitting.</p>
-      <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px;">
-        <button id="replaceFilesBtn" class="primary-btn" type="button">Upload matching files</button>
-        <a class="secondary-link" style="text-align:center;text-decoration:none;" href="/api/sessions/${esc(s.session_id)}/zip" download>Download verified files without affidavit (${s.zip_kb} KB)</a>
-        <button id="undoDifferentBtn" class="secondary-link" type="button">Actually, they are the same person</button>
-      </div>
-      ${errHtml}
-    `;
-    $('replaceFilesBtn').addEventListener('click', () => $('fileInput').click());
-    $('undoDifferentBtn').addEventListener('click', () => submitDecision('pending'));
-    return;
+  // 3. Full-Bleed Single Document Inspection Sheet (Retains Highlight + Inline Decision Context)
+  const doc = s.documents.find((d) => d.id === state.selected) || s.documents[0];
+  if (!doc) return;
+  const ov = doc.ocr_verification || {};
+
+  let sheetHtml = '';
+  if (state.sheetMode === 'draft' && doc.has_en_draft) {
+    sheetHtml = `<div class="draft-paper"><h2>${esc(doc.slot_label)} (${esc(doc.language_label)}) — English draft</h2>${esc(doc.translation_en)}</div>`;
+  } else if (state.sheetMode === 'raw' && doc.raw_preview_data_url) {
+    sheetHtml = `<img src="${doc.raw_preview_data_url}" alt="Original rotated upload">`;
+  } else {
+    const bb = doc.name_bbox_norm ? `<div class="bbox-hl" style="${bboxStyle(doc.name_bbox_norm)}"></div>` : '';
+    sheetHtml = `<img src="${doc.compressed_preview_data_url || doc.preview_data_url}" alt="${esc(doc.slot_label)} compressed output">${bb}`;
   }
 
-  // Ready to download state ("include" or "not_needed")
-  const rows = s.documents.map((d) => {
-    const ov = d.ocr_verification || {};
-    const proofBit = ov.verified ? ` · OCR ${ov.survived}/${ov.total}` : '';
-    return `
-      <div class="ready-row">
-        <div>
-          <div class="ready-name">${esc(d.slot_label)} <span style="color:var(--ink-3);font-weight:500;">(${esc(d.language_label)})</span></div>
-          <div class="ready-sub">${esc(d.status_note)}${esc(proofBit)}</div>
-        </div>
-        <div class="ready-right">
-          <span class="kb-tag">${d.size_kb} / ${d.max_kb} KB</span>
-          <a class="pdf-link" href="/api/sessions/${esc(s.session_id)}/pdf/${encodeURIComponent(d.output_filename)}" target="_blank" rel="noopener">Open</a>
-        </div>
-      </div>`;
-  }).join('');
+  const slotOpts = s.contract.slots.map((sl) => `<option value="${esc(sl.id)}" ${sl.id === doc.slot_id ? 'selected' : ''}>${esc(sl.label)}</option>`).join('');
+  const ocrLabel = ov.verified
+    ? `✓ ${ov.survived}/${ov.total} OCR`
+    : ov.needs_legibility_review
+      ? `⚠ ${ov.survived}/${ov.total} OCR`
+      : 'OCR';
 
-  const affRow = s.affidavit_decision === 'include' ? `
-    <div class="ready-row">
-      <div>
-        <div class="ready-name">One-and-Same-Person Affidavit</div>
-        <div class="ready-sub">Pre-filled English draft · review &amp; sign</div>
-      </div>
-      <div class="ready-right">
-        <span class="kb-tag">${s.affidavit_kb || '< 50'} KB</span>
-        <a class="pdf-link" href="/api/sessions/${esc(s.session_id)}/pdf/99_One_and_Same_Person_Affidavit_Draft.pdf" target="_blank" rel="noopener">Open</a>
-      </div>
+  const tokenLine = state.showTokens && (ov.tokens || []).length
+    ? `<div class="token-line">${ov.tokens.map((t) => `<span class="${t.survived ? '' : 'tok-miss'}">${t.survived ? '✓' : '✗'} ${esc(t.token)}</span>`).join('<span class="tok-sep">·</span>')}</div>`
+    : '';
+
+  const showInlineDecision = s.name_variants.length >= 2 && s.affidavit_decision === 'pending' && doc.check_identity;
+  const contextBar = s.name_variants.length >= 2 ? `
+    <div class="stage-context">
+      <button type="button" class="back-link" data-back-affidavit>← Compare ${s.name_variants.length} names</button>
+      ${showInlineDecision ? `
+        <div class="stage-ctx-actions">
+          <button type="button" class="btn-quiet" data-inline-dec="different_people">Different people</button>
+          <button type="button" class="btn-primary" data-inline-dec="include">Same person — add draft</button>
+        </div>` : ''}
     </div>` : '';
 
-  const docCount = s.documents.length + (s.affidavit_decision === 'include' ? 1 : 0);
-  const signNote = s.affidavit_decision === 'include'
-    ? 'Sign the included affidavit draft (and any regional translation drafts if attestation is required) before uploading.'
-    : 'Review all translated drafts against the originals before uploading.';
+  desk.innerHTML = `
+    <div class="single-stage">
+      ${contextBar}
+      <div class="sheet-frame">${sheetHtml}</div>
+      <div class="doc-toolbar">
+        <span class="tb-mono">${doc.raw_kb} → ${doc.size_kb} KB</span>
+        <span class="tb-div"></span>
+        <select id="slotSelect" class="tb-select" aria-label="Portal slot">${slotOpts}</select>
+        <label class="tb-cap-wrap"><input id="capInput" class="tb-input" type="number" min="40" max="5000" value="${doc.max_kb}" aria-label="Max KB">KB</label>
+        <button id="repackBtn" class="btn-outline" type="button" style="padding:3px 9px;font-size:12.5px;">Repack</button>
+        <span class="tb-div"></span>
+        <button id="ocrToggleBtn" type="button" class="tb-toggle ${ov.needs_legibility_review ? 'warn' : (state.showTokens ? 'active' : '')}">${esc(ocrLabel)}</button>
+        ${doc.raw_preview_data_url ? `<button type="button" class="tb-toggle ${state.sheetMode === 'raw' ? 'active' : ''}" data-sm="${state.sheetMode === 'raw' ? 'compressed' : 'raw'}">Raw ${doc.rotation_cw}°</button>` : ''}
+        ${doc.has_en_draft ? `<button type="button" class="tb-toggle ${state.sheetMode === 'draft' ? 'active' : ''}" data-sm="${state.sheetMode === 'draft' ? 'compressed' : 'draft'}">English draft</button>` : ''}
+        <a class="tb-link" href="/api/sessions/${esc(s.session_id)}/pdf/${encodeURIComponent(doc.output_filename)}" target="_blank" rel="noopener">PDF ↗</a>
+      </div>
+      ${tokenLine}
+    </div>`;
 
-  pane.innerHTML = `
-    <div class="eyebrow">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
-      ZIP compiled · OCR verified
-    </div>
-    <h1>Your packet ZIP<br>is ready to download.</h1>
-    <p class="lead">Every file meets its exact slot byte budget and passed post-compression legibility checks. ${signNote}</p>
-
-    <div class="ready-list">
-      ${rows}
-      ${affRow}
-    </div>
-
-    <a id="downloadZipBtn" class="primary-btn" href="/api/sessions/${esc(s.session_id)}/zip" download="${esc(s.zip_filename)}">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
-      Download Packet ZIP (${docCount} files · ${s.zip_kb} KB)
-    </a>
-    ${s.name_variants.length >= 2 ? '<button id="reopenReviewBtn" class="secondary-link" type="button">Change affidavit decision</button>' : ''}
-    ${missingHtml}
-    ${errHtml}
-  `;
-  if ($('reopenReviewBtn')) {
-    $('reopenReviewBtn').addEventListener('click', () => submitDecision('pending'));
-  }
-}
-
-function renderFooter() {
-  const s = state.session;
-  const foot = $('packetFooter');
-  if (!s) { foot.innerHTML = ''; return; }
-  const count = s.documents.length + (s.affidavit_decision === 'include' ? 1 : 0);
-  const exc = s.excluded[0];
-  foot.innerHTML = `
-    <button id="footPacketBtn" class="foot-btn ok" type="button">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M2 5h8l3 3h9v12H2Z"/></svg>
-      <b>Packet ZIP · ${count} files within slot limits</b>
-    </button>
-    <span class="sep"></span>
-    <span>${s.ocr_verified_docs}/${s.documents.length} OCR-verified after compression</span>
-    ${exc ? `
-      <button id="footExcludedBtn" class="foot-btn foot-end" type="button">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg>
-        <b>${esc(exc.slot_label)} excluded</b>
-        <span>Over ${exc.max_age_days || 90} days old</span>
-      </button>` : ''}
-  `;
-  $('footPacketBtn').addEventListener('click', () => { state.view = 'proof'; renderDesk(); });
-  if (exc) $('footExcludedBtn').addEventListener('click', () => { state.view = 'excluded'; renderDesk(); });
+  desk.querySelector('[data-back-affidavit]')?.addEventListener('click', () => { state.selected = 'affidavit'; render(); });
+  desk.querySelectorAll('[data-inline-dec]').forEach((b) => {
+    b.addEventListener('click', () => setDecision(b.dataset.inlineDec));
+  });
+  $('repackBtn').addEventListener('click', () => repackDoc(doc.id, $('slotSelect').value, $('capInput').value));
+  $('ocrToggleBtn').addEventListener('click', () => { state.showTokens = !state.showTokens; renderDesk(); });
+  desk.querySelectorAll('[data-sm]').forEach((b) => {
+    b.addEventListener('click', () => { state.sheetMode = b.dataset.sm; renderDesk(); });
+  });
 }
 
 function render() {
   renderHeader();
+  renderRail();
   renderDesk();
-  renderAside();
-  renderFooter();
 }
 
-// Wire controls
 $('addFilesBtn').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', (e) => uploadFiles(e.target.files));
-$('runLiveSampleBtn').addEventListener('click', () => loadSample({ live: true }));
-
+$('runLiveBtn').addEventListener('click', () => loadSample({ live: true }));
 $('contractBtn').addEventListener('click', () => {
   const open = $('contractPopover').classList.toggle('open');
   $('contractBtn').setAttribute('aria-expanded', String(open));
 });
-$('compileRulesBtn').addEventListener('click', compileCustomRules);
-$('loadFiveLangBtn').addEventListener('click', () => {
-  closeContractPopover();
+$('compileRulesBtn').addEventListener('click', compileRules);
+$('fiveLangBtn').addEventListener('click', () => {
+  closePopover();
   loadSample({ live: false, bundle: state.bundle === 'five_lang' ? 'default' : 'five_lang' });
 });
-
-$('viewMenuBtn').addEventListener('click', () => {
-  const open = $('viewDropdown').classList.toggle('open');
-  $('viewMenuBtn').setAttribute('aria-expanded', String(open));
-});
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('.view-menu-wrap')) {
-    $('viewDropdown').classList.remove('open');
-    $('viewMenuBtn').setAttribute('aria-expanded', 'false');
-  }
-  if (!e.target.closest('#contractPopover') && !e.target.closest('#contractBtn')) {
-    closeContractPopover();
-  }
-});
-document.querySelectorAll('.view-opt').forEach((opt) => {
-  opt.addEventListener('click', () => {
-    state.view = opt.dataset.view;
-    $('viewDropdown').classList.remove('open');
-    $('viewMenuBtn').setAttribute('aria-expanded', 'false');
-    renderDesk();
-  });
-});
-
-$('zoomOutBtn').addEventListener('click', () => {
-  state.zoom = Math.max(80, state.zoom - 10);
-  $('zoomVal').textContent = `${state.zoom}%`;
-  renderDesk();
-});
-$('zoomInBtn').addEventListener('click', () => {
-  state.zoom = Math.min(120, state.zoom + 10);
-  $('zoomVal').textContent = `${state.zoom}%`;
-  renderDesk();
+  if (!e.target.closest('#contractPopover') && !e.target.closest('#contractBtn')) closePopover();
 });
 
 const deskEl = $('desk');

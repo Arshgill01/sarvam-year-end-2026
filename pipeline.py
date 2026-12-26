@@ -86,11 +86,12 @@ def _critical_tokens_for_doc(fields: dict[str, Any], parsed_date: dt.date | None
         if len(digits) >= 3:
             candidates.append(digits)
     name_orig = _strip_honorific(str(fields.get("holder_name_original") or fields.get("holder_name_english") or ""))
-    name_parts = [p for p in re.split(r"[\s.]+", name_orig) if len(p) >= 3]
-    if name_parts:
-        candidates.append(name_parts[-1])
-        if len(name_parts) >= 2:
-            candidates.append(name_parts[0])
+    if len(name_orig) >= 4:
+        candidates.append(name_orig)
+    else:
+        name_parts = [p for p in re.split(r"[\s.]+", name_orig) if len(p) >= 3]
+        if name_parts:
+            candidates.append(name_parts[-1])
     if not baseline_ocr_text:
         return candidates[:5]
     # Only measure compression survival on tokens actually present in Pass-1 raw OCR (zero transliteration false misses)
@@ -993,10 +994,10 @@ def run_recorded_sample_pipeline(
             "issuing_authority": "Income Tax Department, Govt. of India",
             "translation_en": "",
             "table_rows": [["PAN", "ABCDE1234F"], ["Name", "R. K. KULKARNI"], ["DOB", "14/08/1971"]],
-            "name_bbox_norm": [0.09, 0.46, 0.46, 0.59],
+            "name_bbox_norm": [0.055, 0.49, 0.46, 0.59],
             "date_bbox_norm": [0.09, 0.78, 0.36, 0.90],
             "split_note": "Split p.1 of 3 (conf 1.0)",
-            "tokens": ["ABCDE1234F", "KULKARNI", "14/08/1971"],
+            "tokens": ["ABCDE1234F", "R. K. KULKARNI", "14/08/1971"],
             "slot_conf": 0.99,
         },
         {
@@ -1021,10 +1022,10 @@ def run_recorded_sample_pipeline(
                 "Annual Income: ₹6,40,000 (Six Lakh Forty Thousand Rupees)"
             ),
             "table_rows": [["Certificate No.", "UP-INC-2026-884120"], ["Applicant", "Rajesh Krishna Kulkarni"], ["Annual Income", "₹6,40,000"], ["Date", "12/11/2026"]],
-            "name_bbox_norm": [0.35, 0.41, 0.88, 0.49],
+            "name_bbox_norm": [0.35, 0.37, 0.88, 0.445],
             "date_bbox_norm": [0.35, 0.67, 0.88, 0.76],
             "split_note": "Split p.2 of 3",
-            "tokens": ["UP-INC-2026-884120", "कुलकर्णी", "640000", "12/11/2026"],
+            "tokens": ["UP-INC-2026-884120", "राजेश कृष्ण कुलकर्णी", "640000", "12/11/2026"],
             "slot_conf": 0.98,
         },
         {
@@ -1073,10 +1074,10 @@ def run_recorded_sample_pipeline(
                 "Bill Date: 10/12/2026 (from १०/१२/२०२६) · Amount Due: ₹2,340/-"
             ),
             "table_rows": [["Consumer No.", "170029485612"], ["Consumer Name", "Rajesh K. Kulkarni"], ["Bill Date", "10/12/2026"], ["Amount Due", "₹2,340/-"]],
-            "name_bbox_norm": [0.39, 0.38, 0.88, 0.48],
+            "name_bbox_norm": [0.39, 0.375, 0.88, 0.45],
             "date_bbox_norm": [0.39, 0.56, 0.88, 0.66],
             "split_note": "Auto-rotated 270° · 15d old (<=90d)",
-            "tokens": ["170029485612", "कुलकर्णी", "10/12/2026", "2340"],
+            "tokens": ["170029485612", "राजेश कृ. कुलकर्णी", "10/12/2026", "2340"],
             "slot_conf": 0.96,
         },
     ]
